@@ -18,12 +18,16 @@ Incel (involuntary celibate) communities bring together people who describe frus
 
 This project uses text analysis and statistical modeling to examine rhetorical patterns in incels.is comments from 2017–2023, alongside a separate analysis of documented extremist cases in the United States. We ask:
 
-1. What rhetorical themes characterize the classified forum discourse, and how do their prevalence and vocabulary vary (Section 2)?
-2. How are discriminatory language, mental-health-related expressions and other-directed hostility associated with violence-related rhetoric (Sections 3–4)?
-3. Do these associations persist after accounting for year, and does overlap among discriminatory-language categories distinguish different rhetorical themes (Section 5)?
-4. How does recorded ideological overlap relate to violence coding and plot extent in the PIRUS male supremacist/incel subset (Section 6)?
+## Research Questions
 
-Our aim is to characterize language and documented behavior, not to predict individual violence or establish a sequence of radicalization.
+This project explores how patterns of language within online incel communities can inform our understanding of hostility, violent rhetoric, and radicalization. Rather than treating radicalization as a single, linear process, we examine how different forms of grievance, discrimination, and hostility intersect with expressions of violence and intentions to act.
+
+1. What characterizes discourse within online incel communities, and how does it vary across rhetorical themes and over time?
+2. How do discriminatory language, expressions of psychological distress, and other forms of hostility intersect within incel discourse?
+3. What linguistic characteristics distinguish violence-related and action-oriented rhetoric, and what can these patterns reveal about the relationship between hostility and expressions of violence?
+4. How does ideological overlap relate to documented extremist behavior among individuals associated with male supremacist and incel ideologies?
+
+Together, these questions examine radicalization from two complementary perspectives: the language expressed within an online community and the characteristics of individuals with documented histories of extremist activity. While these datasets cannot establish a direct connection between online rhetoric and individual behavior, they provide different perspectives on the relationships between grievance, hostility, ideology, and violence.
 
 # Data preparation and classification methodology
 ## Dataset
@@ -82,7 +86,13 @@ incel_clean <- incels %>%
   )
 ```
 
-The forum archive, `incels.is_AllComments.anon`, contains anonymized comment records from 2017–2023. We analyze 5,777,078 cleaned comments, with each comment rather than each author as the unit of analysis. The archive and accompanying community lexicon were obtained from an existing data source, not collected directly by our group. **[Complete before submission: cite the archive creator, original collection method and purpose, download location and acquisition date.]**
+The primary dataset used in this project, `incels.is_AllComments.anon`, comes from a larger archive developed by Jennifer Golbeck (2024) at the University of Maryland to support research on online extremism, radicalization, and community-specific language. The original collection contains approximately 9.2 million posts from five online incel communities spanning 2016–2023. Our analysis focuses exclusively on incels.is, one of the largest dedicated incel forums.
+
+Golbeck collected publicly available posts from the site's main discussion board, Inceldom Discussion, between November 2017 and July 2023. The original collection process involved downloading HTML pages using Apple Automator and extracting relevant information using custom Perl scripts. Usernames were anonymized, and most formatting and images were removed. Because the data were collected from the live forum, previously deleted comments are not represented in the archive.
+
+We obtained the forum dataset and accompanying community lexicon on September 16, 2026, through the original dataset hosted on [Harvard Dataverse](https://doi.org/10.7910/DVN/MS9ODP), and its collection methodology is documented in Golbeck's (2024) publication, [*A Dataset for the Study of Online Radicalization Through Incel Forum Archives*](https://doi.org/10.51685/jqd.2024.004).
+
+Following data cleaning, our dataset contains 5,777,078 comments. Each comment, rather than each individual author, serves as the unit of analysis. This allows us to examine patterns of rhetoric within the community without directly attributing beliefs, intentions, or behaviors to individual users.
 
 | Field | Meaning | Illustrative value |
 |---|---|---|
@@ -128,7 +138,15 @@ incel_clean %>%
   count(year, sort = FALSE)
 ```
 
-We remove missing or blank text, standardize the user-column name when necessary, convert timestamps to UTC dates, derive year and month, and assign sequential comment identifiers. The original row order must be preserved to reproduce the join to saved classifications.
+The original forum archive required several preprocessing steps before it could be used for text analysis and rhetorical classification. Our data preparation focused on retaining usable comment text, standardizing the dataset's structure, creating temporal variables, and establishing consistent identifiers for subsequent analyses.
+
+First, we removed records containing missing or blank comment text. Because our analysis relies on the linguistic content of individual comments, records without usable text cannot meaningfully contribute to rhetorical classification or keyword-based analysis. We also standardized the column containing anonymized user identifiers to ensure consistent variable naming throughout the project.
+
+The original dataset records posting times as Unix timestamps, which represent the number of seconds elapsed since January 1, 1970. We converted these timestamps into calendar dates using Coordinated Universal Time (UTC) and extracted two additional variables: `year`, representing the calendar year of each comment, and `month`, representing the first day of its corresponding calendar month. These variables allow us to examine changes in forum activity, rhetorical themes, and linguistic characteristics over time.
+
+We then assigned each comment a unique sequential identifier (`comment_id`) based on its row position in the cleaned dataset. This identifier is particularly important because our rhetorical classifications are generated and stored separately from the original forum data. It allows us to join classification results back to their corresponding comment text and temporal information. Preserving the original row order and applying the same preprocessing steps are therefore essential to reproducing these joins accurately.
+
+Finally, we inspected the dimensions, column names, date range, and annual distribution of the cleaned dataset to verify its structure and temporal coverage. The resulting dataset contains 5,777,078 comments spanning 2017–2023. This cleaned archive serves as the foundation for our subsequent sampling, rhetorical classification, and linguistic analyses.
 
 ## Developing the Classification Framework
 
@@ -162,7 +180,11 @@ codebook_sample %>%
 head(codebook_sample, 5)
 ```
 
-A reproducible sample of up to ten comments per year (seed 123) supported initial codebook development. Text was truncated to 800 characters for this initial prompt, not necessarily for the later classification batches.
+To develop a classification framework grounded in the language of the forum, we began by drawing a random sample of up to ten comments from each year between 2017 and 2023. Sampling across years rather than from the dataset as a whole ensured that earlier years were represented despite differences in annual comment volume. A fixed random seed (`123`) was used to make the sampling process reproducible.
+
+This initial sample was used to explore recurring themes, patterns of expression, and distinctions between different forms of rhetoric. For the initial language-model prompt, comments were truncated to a maximum of 800 characters to manage input length while retaining enough linguistic context to support preliminary codebook development. This truncation applied specifically to the initial exploratory sample.
+
+The purpose of this sample was not to estimate the prevalence of rhetorical themes across the forum, but to inform the development of a classification framework that could be applied to a much larger collection of comments. This exploratory approach allowed the framework to be informed by the language of the community itself rather than relying exclusively on predetermined categories.
 
 ## Understanding Community-Specific Language
 
@@ -238,7 +260,11 @@ incel_lexicon_text <- paste(
 cat(incel_lexicon_text)
 ```
 
-The accompanying community lexicon informed interpretation of specialized vocabulary. Individual terms alone were not considered sufficient evidence of violent endorsement or intent.
+Incel communities use a distinctive vocabulary that reflects shared beliefs, social hierarchies, grievances, and perceptions of gender and relationships. Understanding this terminology is important because words and phrases may carry meanings within the community that differ substantially from their conventional usage.
+
+To account for these linguistic differences, we incorporated the community lexicon accompanying Golbeck's dataset into the development of our classification framework. The lexicon provided definitions of specialized terminology and helped contextualize expressions that might otherwise be misunderstood by the language model.
+
+Importantly, the lexicon served as a contextual resource rather than a direct classification dictionary. The presence of a particular term was not considered sufficient evidence of violent endorsement, encouragement, or intent. Instead, classifications were intended to reflect the broader meaning of each comment. This distinction is particularly important when examining whether discriminatory language is associated with specific rhetorical themes later in the analysis.
 
 ## Defining the Rhetorical Themes
 
@@ -377,7 +403,11 @@ codebook %>%
   )
 ```
 
-The nine themes in the table distinguish grievance, discussion, endorsement, encouragement, personal intention, concrete planning, nonviolent strategies, self-harm and unclear content. Definitions and inclusion/exclusion criteria support consistent classification.
+The refined codebook consists of nine primary rhetorical themes designed to capture meaningful differences in how members of the incel community express grievances, discuss violence, and communicate intentions or strategies for action.
+
+A central consideration in developing these categories was distinguishing between different forms of violence-related rhetoric. Discussing violence, expressing approval of violence, and encouraging others to engage in violence represent distinct forms of communication. Similarly, expressing a general intention to act differs from articulating a concrete plan. The framework also accounts for nonviolent strategies, expressions of personal distress, and comments that lack sufficient context for meaningful classification.
+
+Each theme includes a definition, inclusion and exclusion criteria, and an illustrative example to promote consistency in the classification process. These categories are intended to capture differences in rhetorical content rather than represent sequential stages of radicalization or establish an individual's likelihood of engaging in violence.
 
 ## Classification Rules
 
@@ -426,7 +456,13 @@ coding_rules_text <- paste(
 cat(coding_rules_text)
 ```
 
-Each comment receives one primary theme. The rules distinguish mentioning violence from supporting it and distinguish general intentions from concrete planning. These are rhetorical categories, not sequential stages of radicalization.
+To promote consistency across classifications, we established a set of 14 decision rules that guide the language model in assigning exactly one primary rhetorical theme to each comment. These rules address overlapping categories, ambiguous language, and the importance of interpreting comments based on their expressed meaning rather than assumptions about the author's beliefs or intentions.
+
+When multiple themes apply, the classification prioritizes the most explicit action-oriented meaning while considering the broader context of the comment. For example, a comment that approves of violence is distinguished from one that actively encourages others to engage in violence. Similarly, general expressions of personal intention are distinguished from concrete action planning. The rules also differentiate expressions of personal self-harm from language encouraging self-harm in others, recognizing the difference between personal distress and other-directed hostility.
+
+Additional rules address sarcasm, humor, hypothetical statements, and references to violent events. These forms of expression are interpreted cautiously, as the presence of violent or discriminatory language does not necessarily indicate endorsement or genuine intent. When a comment lacks sufficient context to support a reliable interpretation, it is assigned to the `other_or_unclear` category rather than forced into a more substantive theme.
+
+These decisions are particularly important because the assigned themes form the basis of our subsequent quantitative analyses. Although the classification framework distinguishes different levels of action specificity and forms of violent rhetoric, the categories are not intended to represent sequential stages of radicalization or predict an individual's future behavior.
 
 ## Additional Coding Dimensions
 
@@ -519,7 +555,20 @@ full_codebook_text <- paste(
 cat(full_codebook_text)
 ```
 
-The codebook and decision rules were combined into standardized language-model instructions. **[Complete before submission: specify the model/version, classification batch selection, prompt settings and original classification script or repository link.]**
+The refined codebook and classification rules were combined into a standardized set of instructions for OpenAI's GPT-4o-mini model. These instructions included the nine primary rhetorical themes, their definitions, inclusion and exclusion criteria, illustrative examples, and rules for resolving ambiguous or overlapping classifications.
+
+We selected a large language model approach because classifying rhetorical themes requires interpreting language in context rather than simply identifying specific keywords. This is particularly important within incel communities, where specialized terminology, sarcasm, and indirect expressions can complicate interpretation.
+
+The classification output contained four variables for each comment:
+
+- `comment_id`: The unique identifier used to connect each classification to its original forum comment.
+- `assigned_theme`: The primary rhetorical theme assigned by the language model, based on the nine categories in the refined codebook.
+- `confidence`: The model's reported confidence in its classification, categorized as high, medium, or low.
+- `explanation`: A brief explanation of the model's reasoning for assigning the selected theme.
+
+Two additional variables, `valid_theme` and `valid_confidence`, were constructed during the subsequent validation process to assess whether the returned classifications followed the established coding framework.
+
+Applying standardized classification instructions allowed us to transform unstructured forum text into categorical data suitable for large-scale quantitative analysis. However, language models remain susceptible to misinterpretation, particularly when comments contain ambiguous language or limited context. Model-reported confidence is not an independently validated measure of accuracy, and the assigned themes should be understood as interpretations of rhetorical content rather than definitive assessments of individual beliefs or intentions.
 
 ## Loading the Classification Results
 
@@ -566,7 +615,13 @@ cat("Percent classified:",
           nrow(classification_data), 2), "%\n")
 ```
 
-Saved RDS batches are combined and deduplicated by `comment_id`, then valid classifications are left-joined to cleaned comment text and year using that identifier. The report reuses saved outputs rather than issuing new API requests.
+The classification results were stored in separate RDS batch files, allowing us to preserve the model-generated outputs without repeating the classification process each time the report is rendered. All available batch files were loaded and combined into a single dataset.
+
+To ensure that each comment was represented only once, duplicate classification records were removed based on their unique `comment_id`, retaining the first available record. Comment identifiers were also converted to a consistent data type to facilitate joining the classification results with the original forum dataset.
+
+The original comment text and year were subsequently linked to the classification results using these identifiers. This allowed us to examine rhetorical themes alongside the original language and temporal information, supporting the linguistic and statistical analyses presented in later sections.
+
+Because only a subset of the original forum dataset was classified, the resulting analytical dataset should not automatically be considered representative of the entire forum. Classification coverage and its variation across years are examined in Section 2.
 
 ## Classification Validation
 
@@ -618,7 +673,18 @@ cat("\nSuccessfully classified comments:",
     nrow(classified_clean), "\n")
 ```
 
-Of 638,237 classification records, six have invalid themes; all have valid confidence labels. The retained 638,231 comments have year information. These checks establish structural validity, not agreement with human judgments.
+Before proceeding with the quantitative analysis, we conducted a series of data-quality checks to assess whether the classification outputs were consistent with the established coding framework.
+
+Two validation variables were constructed:
+
+- `valid_theme`: Indicates whether the assigned theme is nonmissing and corresponds to one of the nine categories in the refined codebook.
+- `valid_confidence`: Indicates whether the model returned one of the three permitted confidence labels: high, medium, or low.
+
+Of the 638,237 classification records, 638,231 (99.999%) contained valid primary theme labels, while six contained invalid or missing classifications. All records contained valid confidence labels. After excluding the six invalid theme classifications, we also confirmed that none of the retained comments had missing year information.
+
+The final analytical dataset therefore contains **638,231 classified comments**, which form the basis of the subsequent forum analyses.
+
+These checks establish the structural validity and completeness of the classification variables used in the analysis. However, they do not independently establish whether the model correctly interpreted each comment. A valid theme label is not necessarily an accurate classification, and model-reported confidence does not substitute for independent human validation. This distinction remains an important limitation when interpreting the results.
 
 # What does incel discourse look like?
 
@@ -943,7 +1009,9 @@ ggplot(
 
 The panels show within-year theme prevalence, making rare categories visible through independent vertical scales. Grievance and unclear content remain central to the story; fluctuations in rarer themes are exploratory given uneven coverage. Differences in panel slopes should not be compared directly.
 
-## Identifying Action-Oriented Comments
+## Defining Action-Oriented and Violence-Related Comments
+
+To examine how linguistic characteristics differ across rhetorical themes, we establish two overlapping analytical groups: **action-oriented comments** and **violence-related comments**. These groupings distinguish rhetoric focused on taking or encouraging action from rhetoric explicitly classified under violence-related themes.
 
 ```{r}
 #| label: action-oriented-subset
@@ -953,6 +1021,12 @@ action_themes <- c(
   "concrete_action_planning",
   "personal_action_intention",
   "nonviolent_action_strategies",
+  "encouragement_of_violence"
+)
+
+violence_themes <- c(
+  "discussion_of_violence",
+  "violence_endorsement",
   "encouragement_of_violence"
 )
 
@@ -974,43 +1048,184 @@ action_data <- batch_results %>%
     text
   )
 
-# Check the size and distribution of the subset
-cat("Total action-oriented comments:", nrow(action_data), "\n")
-
-action_data %>%
-  count(assigned_theme, sort = TRUE)
+violence_data <- batch_results %>%
+  filter(
+    valid_theme,
+    assigned_theme %in% violence_themes
+  ) %>%
+  inner_join(
+    classification_data %>%
+      select(comment_id, year, text),
+    by = "comment_id"
+  ) %>%
+  select(
+    comment_id,
+    year,
+    assigned_theme,
+    confidence,
+    text
+  )
 ```
+
+### Action-Oriented Comments
 
 ```{r}
 #| label: display-action-oriented-summary
 #| echo: false
 #| message: false
 #| warning: false
+#| cache: false
 
-action_data %>%
-  count(assigned_theme, name = "n_comments") %>%
-  mutate(
-    percentage = round(
-      100 * n_comments / sum(n_comments),
-      2
+make_subset_summary <- function(data, caption) {
+
+  summary_table <- data %>%
+    count(assigned_theme, name = "n_comments") %>%
+    mutate(
+      percentage = 100 * n_comments / sum(n_comments)
+    ) %>%
+    arrange(desc(n_comments)) %>%
+    transmute(
+      Theme = stringr::str_to_sentence(
+        gsub("_", " ", assigned_theme)
+      ),
+      Comments = n_comments,
+      `Percentage of Subset` = percentage
     )
-  ) %>%
-  arrange(desc(n_comments)) %>%
-  transmute(
-    Theme = stringr::str_to_sentence(
-      gsub("_", " ", assigned_theme)
+
+  summary_table <- bind_rows(
+    summary_table,
+    tibble::tibble(
+      Theme = "Total",
+      Comments = sum(summary_table$Comments),
+      `Percentage of Subset` = 100
+    )
+  )
+
+  summary_table %>%
+    mutate(
+      Comments = scales::comma(Comments),
+      `Percentage of Subset` = sprintf(
+        "%.2f%%",
+        `Percentage of Subset`
+      )
+    ) %>%
+    knitr::kable(
+      format = "html",
+      caption = caption,
+      align = c("l", "r", "r"),
+      escape = TRUE
+    ) %>%
+    kableExtra::kable_styling(
+      bootstrap_options = c(
+        "striped", "hover", "responsive"
+      ),
+      full_width = TRUE,
+      position = "center",
+      font_size = 14
+    ) %>%
+    kableExtra::row_spec(
+      0,
+      bold = TRUE,
+      color = "white",
+      background = "#8B3045"
+    ) %>%
+    kableExtra::column_spec(
+      1,
+      width = "50%",
+      bold = TRUE,
+      extra_css = "padding: 12px; line-height: 1.6;"
+    ) %>%
+    kableExtra::column_spec(
+      2,
+      width = "20%",
+      extra_css = "padding: 12px; line-height: 1.6;"
+    ) %>%
+    kableExtra::column_spec(
+      3,
+      width = "30%",
+      bold = TRUE,
+      color = "#8B3045",
+      background = "#F8EEF0",
+      extra_css = "padding: 12px; line-height: 1.6;"
+    ) %>%
+    kableExtra::row_spec(
+      nrow(summary_table),
+      bold = TRUE,
+      color = "white",
+      background = "#581C2C"
+    )
+}
+
+make_subset_summary(
+  action_data,
+  "Distribution of action-oriented rhetorical themes"
+)
+```
+
+
+
+### Illustrative Examples of Action-Oriented Rhetoric
+
+To provide qualitative context for the action-oriented subset, one illustrative comment was selected from each of its four rhetorical themes. These examples highlight the differences between nonviolent coping strategies, personal intentions, encouragement of violence, and concrete action planning.
+
+**Content warning:** Some examples contain graphic violent rhetoric and misogynistic language. Sensitive excerpts are hidden by default and can be expanded at the reader's discretion.
+
+```{r}
+#| label: illustrative-action-examples
+#| echo: false
+#| results: asis
+#| message: false
+#| warning: false
+#| cache: false
+
+examples <- tibble::tibble(
+  `Rhetorical Theme` = c(
+    "Nonviolent action strategies",
+    "Personal action intention",
+    "Encouragement of violence",
+    "Concrete action planning"
+  ),
+  `Illustrative Comment` = c(
+    '"Pretend everything is alright then keep up the facade so nobody knows because your invisible to people"',
+
+    '"Yesterday I was walking my dog and I saw a really beautiful girl walking hers, do you think I could get to know her somehow? I saved the hour, day and place, Ill try to find her again the next days."',
+
+    paste0(
+      '<details>',
+      '<summary style="cursor:pointer; color:#8B3045; font-weight:bold;">',
+      '[Graphic violent and misogynistic language — click to reveal]',
+      '</summary>',
+      '<div style="background-color:#F8EEF0; padding:12px; margin-top:10px; border-left:3px solid #8B3045;">',
+      '"these worthless sluts deserve slow and painful death, just like the whore from this video and her cucked husband"',
+      '</div>',
+      '</details>'
     ),
-    Comments = scales::comma(n_comments),
-    `Percentage of Subset` = sprintf("%.2f%%", percentage)
-  ) %>%
+
+    paste0(
+      '<details>',
+      '<summary style="cursor:pointer; color:#8B3045; font-weight:bold;">',
+      '[References to violent preparations — click to reveal excerpt]',
+      '</summary>',
+      '<div style="background-color:#F8EEF0; padding:12px; margin-top:10px; border-left:3px solid #8B3045;">',
+      '"Do it, tonight. We left a black van close to your backyard. There are some firearms inside. You will find the keys under the left front wheel."',
+      '</div>',
+      '</details>'
+    )
+  )
+)
+
+examples %>%
   knitr::kable(
     format = "html",
-    caption = "Distribution of action-oriented rhetorical themes",
-    align = c("l", "r", "r"),
-    escape = TRUE
+    escape = FALSE,
+    align = c("l", "l")
   ) %>%
   kableExtra::kable_styling(
-    bootstrap_options = c("striped", "hover", "responsive"),
+    bootstrap_options = c(
+      "striped",
+      "hover",
+      "responsive"
+    ),
     full_width = TRUE,
     position = "center",
     font_size = 14
@@ -1023,29 +1238,141 @@ action_data %>%
   ) %>%
   kableExtra::column_spec(
     1,
-    width = "50%",
-    bold = TRUE
+    bold = TRUE,
+    width = "25%",
+    extra_css = "padding: 12px; line-height: 1.6; vertical-align: top;"
   ) %>%
   kableExtra::column_spec(
     2,
-    width = "20%"
-  ) %>%
-  kableExtra::column_spec(
-    3,
-    width = "30%",
-    bold = TRUE,
-    color = "#8B3045",
-    background = "#F8EEF0"
-  ) %>%
-  kableExtra::row_spec(
-    1:dplyr::n_distinct(action_data$assigned_theme),
-    extra_css = "padding: 12px; line-height: 1.6;"
+    width = "75%",
+    extra_css = "padding: 12px; line-height: 1.6; vertical-align: top;"
   )
 ```
 
+These examples demonstrate the diversity of rhetoric within the action-oriented subset. While some comments describe coping strategies or intentions concerning interpersonal relationships, others express violent hostility or describe apparent preparations for violence. This distinction reinforces why action-oriented rhetoric should not be treated as inherently violent.
+
+The examples were purposively selected to illustrate their assigned themes rather than randomly sampled. They are not necessarily representative of their respective categories, and their classifications describe the content of the comments rather than verified intentions or behaviors. Original spelling and grammar have been retained where excerpts are displayed.
+
+
+### Violence-Related Comments
+
+```{r}
+#| label: display-violence-related-summary
+#| echo: false
+#| message: false
+#| warning: false
+#| cache: false
+
+make_subset_summary(
+  violence_data,
+  "Distribution of violence-related rhetorical themes"
+)
+```
+
+### Illustrative Examples of Violence-Related Rhetoric
+
+To provide qualitative context for the violence-related subset, one illustrative comment was selected from each of its three rhetorical themes. These examples illustrate the distinctions between discussing violence, expressing approval of violence, and encouraging violence. The encouragement-of-violence example is repeated from the preceding table because this theme belongs to both analytical subgroups.
+
+**Content warning:** These examples contain references to sexual violence, graphic violent rhetoric, and misogynistic language. Comments are hidden by default and can be expanded at the reader's discretion.
+
+```{r}
+#| label: illustrative-violence-examples
+#| echo: false
+#| results: asis
+#| message: false
+#| warning: false
+#| cache: false
+
+violence_examples <- tibble::tibble(
+  `Rhetorical Theme` = c(
+    "Discussion of violence",
+    "Violence endorsement",
+    "Encouragement of violence"
+  ),
+  `Illustrative Comment` = c(
+    paste0(
+      '<details>',
+      '<summary style="cursor:pointer; color:#8B3045; font-weight:bold;">',
+      '[Discussion of sexual violence — click to reveal]',
+      '</summary>',
+      '<div style="background-color:#F8EEF0; padding:12px; margin-top:10px; border-left:3px solid #8B3045;">',
+      '"Rape isn\'t about ascension, bc as it is often said, there isn\'t such thing as once you\'re blackpilled. Rape is about getting free sex + giving trauma to a foid."',
+      '</div>',
+      '</details>'
+    ),
+
+    paste0(
+      '<details>',
+      '<summary style="cursor:pointer; color:#8B3045; font-weight:bold;">',
+      '[Expression of approval of sexual violence — click to reveal]',
+      '</summary>',
+      '<div style="background-color:#F8EEF0; padding:12px; margin-top:10px; border-left:3px solid #8B3045;">',
+      '"hope she\'s getting raped by a nasty pedophile as we speak."',
+      '</div>',
+      '</details>'
+    ),
+
+    paste0(
+      '<details>',
+      '<summary style="cursor:pointer; color:#8B3045; font-weight:bold;">',
+      '[Graphic violent and misogynistic language — click to reveal]',
+      '</summary>',
+      '<div style="background-color:#F8EEF0; padding:12px; margin-top:10px; border-left:3px solid #8B3045;">',
+      '"these worthless sluts deserve slow and painful death, just like the whore from this video and her cucked husband"',
+      '</div>',
+      '</details>'
+    )
+  )
+)
+
+violence_examples %>%
+  knitr::kable(
+    format = "html",
+    escape = FALSE,
+    align = c("l", "l")
+  ) %>%
+  kableExtra::kable_styling(
+    bootstrap_options = c(
+      "striped",
+      "hover",
+      "responsive"
+    ),
+    full_width = TRUE,
+    position = "center",
+    font_size = 14
+  ) %>%
+  kableExtra::row_spec(
+    0,
+    bold = TRUE,
+    color = "white",
+    background = "#8B3045"
+  ) %>%
+  kableExtra::column_spec(
+    1,
+    bold = TRUE,
+    width = "25%",
+    extra_css = "padding: 12px; line-height: 1.6; vertical-align: top;"
+  ) %>%
+  kableExtra::column_spec(
+    2,
+    width = "75%",
+    extra_css = "padding: 12px; line-height: 1.6; vertical-align: top;"
+  )
+```
+
+These examples illustrate different ways in which violence appears within forum discourse, including discussion of its perceived motivations, expressions of approval, and statements that portray violence against others as deserved. The distinctions between these themes can be subtle, highlighting the importance of contextual interpretation rather than relying solely on the presence of violent vocabulary.
+
+As with the action-oriented examples, these comments were purposively selected and are not necessarily representative of their respective themes. The assigned classifications reflect interpretations of rhetorical content rather than verified intentions or behaviors.
+
 ### Interpretation
 
-The four action-oriented themes include nonviolent strategies, personal intention, encouragement of violence and concrete planning. Nonviolent strategies provide an important comparison: action-oriented language need not be violent. The small planning group also makes its vocabulary estimates less stable.
+The action-oriented subset contains 52,543 comments, representing 8.23% of all classified comments. Nonviolent action strategies account for the majority of this subset (60.64%), followed by encouragement of violence (28.03%). Concrete action planning is particularly rare, representing only 0.57% of action-oriented comments. These findings highlight the distinction between encouraging action and articulating concrete plans.
+
+The violence-related subset contains 33,311 comments, representing 5.22% of all classified comments. Encouragement of violence constitutes the largest share, followed by discussion and endorsement of violence.
+
+Importantly, these groups are neither mutually exclusive nor interchangeable. Encouragement of violence is the only theme included in both subsets, accounting for 14,726 overlapping comments. Action-oriented rhetoric may be violent or nonviolent, while violence-related rhetoric does not necessarily express an intention to act.
+
+Throughout the following analyses, these groupings address distinct research questions. The action-oriented subset captures rhetoric focused on taking or encouraging action, while the violence-related subset captures rhetoric explicitly classified under the three selected violence-related themes. Neither grouping provides a comprehensive measure of violent intent or behavior, and comments outside the violence-related subset should not necessarily be interpreted as nonviolent.
 
 ## Distinctive Vocabulary in Action-Oriented Comments
 
@@ -1985,6 +2312,9 @@ Self-harm-expression comments contain the highest prevalence of the three mental
 
 ## Mental Health Language in Action-Oriented Comments
 
+The following analyses examine mental health-related language from two complementary perspectives: action orientation and violence-related rhetoric. We first focus on action-oriented comments to investigate whether expressions of distress and discriminatory language are associated with rhetoric concerning action more broadly, regardless of whether that action is violent or nonviolent. This distinction allows us to examine action orientation without treating it as inherently indicative of violence.
+
+
 ```{r}
 #| label: mental-health-action-comparison
 #| echo: false
@@ -1993,9 +2323,9 @@ Self-harm-expression comments contain the highest prevalence of the three mental
 #| warning: false
 #| fig-width: 10
 #| fig-height: 6
+#| cache: false
 
-# Label action-oriented comments without filtering
-# or removing any observations
+# Identify action-oriented comments
 
 mental_health_action <- mental_health_data %>%
   mutate(
@@ -2012,7 +2342,6 @@ mental_health_action <- mental_health_data %>%
   )
 
 # Calculate mental health language prevalence
-# for each group
 
 mental_health_action_summary <- mental_health_action %>%
   group_by(action_group) %>%
@@ -2035,26 +2364,33 @@ mental_health_action_summary <- mental_health_action %>%
 
 print(mental_health_action_summary)
 
-# Prepare data for visualization
+# Calculate exact counts and percentages
 
-mental_health_action_plot <- mental_health_action_summary %>%
+mental_health_action_plot <- mental_health_action %>%
   select(
     action_group,
-    depression_pct,
-    anxiety_pct,
-    self_harm_pct
+    depression_hopelessness,
+    anxiety_isolation,
+    self_harm_suicidal
   ) %>%
   pivot_longer(
     cols = -action_group,
     names_to = "language_type",
-    values_to = "percentage"
+    values_to = "detected"
+  ) %>%
+  group_by(action_group, language_type) %>%
+  summarise(
+    n_comments = n(),
+    matching_comments = sum(detected, na.rm = TRUE),
+    percentage = round(100 * mean(detected), 2),
+    .groups = "drop"
   ) %>%
   mutate(
     language_type = recode(
       language_type,
-      "depression_pct" = "Depression / Hopelessness",
-      "anxiety_pct" = "Anxiety / Isolation",
-      "self_harm_pct" = "Self-Harm / Suicidal"
+      "depression_hopelessness" = "Depression / Hopelessness",
+      "anxiety_isolation" = "Anxiety / Isolation",
+      "self_harm_suicidal" = "Self-Harm / Suicidal"
     )
   )
 
@@ -2080,6 +2416,16 @@ ggplot(
     fontface = "bold",
     color = "#333333"
   ) +
+  geom_text(
+    aes(
+      y = percentage / 2,
+      label = scales::comma(matching_comments)
+    ),
+    position = position_dodge(width = 0.8),
+    size = 3.5,
+    fontface = "bold",
+    color = "white"
+  ) +
   scale_fill_manual(
     values = c(
       "Action-oriented" = "#8B3045",
@@ -2088,7 +2434,22 @@ ggplot(
     breaks = c(
       "Action-oriented",
       "Other comments"
-    )
+    ),
+    labels = function(x) {
+      paste0(
+        x,
+        " (n = ",
+        scales::comma(
+          mental_health_action_summary$n_comments[
+            match(
+              x,
+              mental_health_action_summary$action_group
+            )
+          ]
+        ),
+        ")"
+      )
+    }
   ) +
   scale_x_discrete(
     labels = function(x) {
@@ -2100,12 +2461,15 @@ ggplot(
     expand = expansion(mult = c(0, 0.18))
   ) +
   labs(
-    title = "Mental Health Language in Action-Oriented Comments",
-    subtitle = "Comparison across 638,231 classified incel comments",
+    title = "Mental Health-Related Language: Action-Oriented vs. Other Comments",
+    subtitle = "Prevalence of mental health-related language across rhetorical groups",
     x = NULL,
     y = "Percentage of Comments",
     fill = NULL,
-    caption = "Keyword matches indicate language use, not mental health diagnoses."
+    caption = paste(
+      "Numbers inside bars indicate matching comments.",
+      "\nKeyword matches indicate language use, not mental health diagnoses."
+    )
   ) +
   guides(
     fill = guide_legend(nrow = 1)
@@ -2279,7 +2643,12 @@ mental_health_discrimination_summary %>%
 
 Discriminatory terms are more prevalent when mental-health-related vocabulary is present, both among action-oriented comments (12.64% versus 7.95%) and other comments (11.91% versus 7.63%). The overlap does not establish that psychological distress causes hostility.
 
+While the preceding analyses examine action-oriented rhetoric broadly, action orientation alone does not necessarily indicate hostility or violence. We therefore shift our focus to the violence-related subgroup to investigate more specifically how mental health-related language intersects with different forms of discriminatory language in comments concerning violence.
+
+Although these subgroups overlap through the encouragement of violence theme, they capture distinct rhetorical characteristics. This transition allows us to move from a broader examination of action orientation toward a more focused investigation of hostility and violent rhetoric, which forms the basis of the statistical analyses in Section 5.
+
 ## Mental Health and Discriminatory Language in Violence-Related Rhetoric
+
 
 ```{r}
 #| label: mental-health-violence-discrimination
@@ -2289,9 +2658,9 @@ Discriminatory terms are more prevalent when mental-health-related vocabulary is
 #| warning: false
 #| fig-width: 12
 #| fig-height: 7
+#| cache: false
 
-# Use the full classified dataset
-# No additional subsets or filtering
+# Identify violence-related comments
 
 mental_health_violence_data <-
   mental_health_discrimination %>%
@@ -2325,21 +2694,43 @@ mental_health_violence_summary <-
 
 print(mental_health_violence_summary, width = Inf)
 
-# Prepare data for visualization
+# Calculate exact counts and percentages
 
 mental_health_violence_plot <-
-  mental_health_violence_summary %>%
+  mental_health_violence_data %>%
+  select(
+    violence_group,
+    any_mental_health_language,
+    racial_slur,
+    homophobic_slur,
+    misogynistic_term
+  ) %>%
   pivot_longer(
-    cols = ends_with("_pct"),
+    cols = c(
+      racial_slur,
+      homophobic_slur,
+      misogynistic_term
+    ),
     names_to = "language_type",
-    values_to = "percentage"
+    values_to = "detected"
+  ) %>%
+  group_by(
+    violence_group,
+    any_mental_health_language,
+    language_type
+  ) %>%
+  summarise(
+    n_comments = n(),
+    matching_comments = sum(detected, na.rm = TRUE),
+    percentage = 100 * mean(detected, na.rm = TRUE),
+    .groups = "drop"
   ) %>%
   mutate(
     language_type = recode(
       language_type,
-      "racial_pct" = "Racial slurs",
-      "homophobic_pct" = "Homophobic slurs",
-      "misogynistic_pct" = "Misogynistic terminology"
+      "racial_slur" = "Racial slurs",
+      "homophobic_slur" = "Homophobic slurs",
+      "misogynistic_term" = "Misogynistic terminology"
     ),
     mental_health_group = if_else(
       any_mental_health_language,
@@ -2347,6 +2738,11 @@ mental_health_violence_plot <-
       "Mental health language absent"
     )
   )
+
+# Calculate subgroup totals for facet labels
+
+violence_group_sizes <- mental_health_violence_data %>%
+  count(violence_group, name = "total_comments")
 
 # Plot comparison
 
@@ -2370,9 +2766,33 @@ ggplot(
     fontface = "bold",
     color = "#333333"
   ) +
+  geom_text(
+    aes(
+      y = percentage / 2,
+      label = scales::comma(matching_comments)
+    ),
+    position = position_dodge(width = 0.8),
+    size = 3,
+    fontface = "bold",
+    color = "white"
+  ) +
   facet_wrap(
     ~ violence_group,
-    ncol = 2
+    ncol = 2,
+    labeller = labeller(
+      violence_group = function(x) {
+        paste0(
+          x,
+          "\n(n = ",
+          scales::comma(
+            violence_group_sizes$total_comments[
+              match(x, violence_group_sizes$violence_group)
+            ]
+          ),
+          ")"
+        )
+      }
+    )
   ) +
   scale_fill_manual(
     values = c(
@@ -2401,7 +2821,11 @@ ggplot(
     x = NULL,
     y = "Percentage of Comments",
     fill = NULL,
-    caption = "Keyword co-occurrence does not establish causation or mental health diagnoses."
+    caption = paste(
+      "Numbers inside bars indicate matching comments.",
+      "\nFacet labels show total rhetorical subgroup sizes.",
+      "\nKeyword co-occurrence does not establish causation or mental health diagnoses."
+    )
   ) +
   guides(
     fill = guide_legend(nrow = 1)
@@ -2428,6 +2852,7 @@ ggplot(
       color = "#581C2C",
       margin = margin(t = 10, b = 10)
     ),
+    panel.spacing = grid::unit(1.2, "cm"),
     axis.text.x = element_text(
       size = 11,
       color = "#333333",
@@ -2446,7 +2871,6 @@ ggplot(
       color = "#E8E8E8"
     ),
     panel.grid.minor = element_blank(),
-    panel.spacing.x = grid::unit(1.2, "cm"),
     legend.position = "bottom",
     legend.text = element_text(
       size = 11,
@@ -2495,6 +2919,90 @@ print(mental_health_violence_counts, width = Inf)
 Within violence-related comments, homophobic slur prevalence increases from about 1.7% without mental-health vocabulary to 5.1% with it; misogynistic terminology increases from 10.1% to 13.6%. Racial slurs change less (3.1% to 3.7%). These patterns motivate distinguishing personal distress from language directed at others.
 
 ## Distinguishing Personal Distress From Other-Directed Hostility
+
+
+### Illustrative Examples of Distress and Hostility
+
+The following comments illustrate the distinction between first-person distress and other-directed self-harm language within the forum dataset.
+
+**Content warning:** These examples contain references to suicide, expressions of psychological distress, and hostile language. Comments are hidden by default and can be expanded at the reader's discretion.
+
+```{r}
+#| label: illustrative-distress-hostility-examples
+#| echo: false
+#| results: asis
+#| message: false
+#| warning: false
+#| cache: false
+
+distress_examples <- tibble::tibble(
+  `Linguistic Indicator` = c(
+    "Other-directed self-harm",
+    "First-person distress"
+  ),
+  `Illustrative Comment` = c(
+    paste0(
+      '<details>',
+      '<summary style="cursor:pointer; color:#8B3045; font-weight:bold;">',
+      '[Hostile language encouraging self-harm — click to reveal]',
+      '</summary>',
+      '<div style="background-color:#F8EEF0; padding:12px; margin-top:10px; border-left:3px solid #8B3045;">',
+      '"you should kys you pseudo, look how fucking pathetic you look: you\'re a peasant at best."',
+      '</div>',
+      '</details>'
+    ),
+
+    paste0(
+      '<details>',
+      '<summary style="cursor:pointer; color:#8B3045; font-weight:bold;">',
+      '[Expressions of suicidal ideation — click to reveal]',
+      '</summary>',
+      '<div style="background-color:#F8EEF0; padding:12px; margin-top:10px; border-left:3px solid #8B3045;">',
+      '"I am suicidal both because of Inceldom and other reasons. I like pissing of normies too but the pain of being a sub-5 in modern day soyciety is too much for me to bear."',
+      '</div>',
+      '</details>'
+    )
+  )
+)
+
+distress_examples %>%
+  knitr::kable(
+    format = "html",
+    escape = FALSE,
+    align = c("l", "l")
+  ) %>%
+  kableExtra::kable_styling(
+    bootstrap_options = c(
+      "striped",
+      "hover",
+      "responsive"
+    ),
+    full_width = TRUE,
+    position = "center",
+    font_size = 14
+  ) %>%
+  kableExtra::row_spec(
+    0,
+    bold = TRUE,
+    color = "white",
+    background = "#8B3045"
+  ) %>%
+  kableExtra::column_spec(
+    1,
+    bold = TRUE,
+    width = "25%",
+    extra_css = "padding: 12px; line-height: 1.6; vertical-align: top;"
+  ) %>%
+  kableExtra::column_spec(
+    2,
+    width = "75%",
+    extra_css = "padding: 12px; line-height: 1.6; vertical-align: top;"
+  )
+```
+
+Although both comments contain suicide-related language, they serve substantially different rhetorical functions. The first uses references to suicide as a form of interpersonal hostility, while the second expresses personal psychological suffering. These examples illustrate why examining mental health-related vocabulary without considering its rhetorical function may obscure important differences between distress and hostility.
+
+These comments were purposively selected to illustrate the distinction between the two indicators and are not necessarily representative of all comments containing either form of language. Original spelling and grammar have been retained.
 
 ```{r}
 #| label: distress-versus-hostility
@@ -2640,362 +3148,23 @@ print(homophobic_context_summary, width = Inf)
 
 Homophobic slurs appear in 25.05% of violence-related comments with other-directed self-harm language, compared with 1.40% without it. Among other comments the corresponding figures are 7.98% and 0.64%. These exploratory contrasts motivate the interaction models in Section 5.
 
-## Linguistic Indicators Across Rhetorical Themes
-
-```{r}
-#| label: linguistic-indicators-by-theme
-#| echo: false
-#| results: hide
-#| message: false
-#| warning: false
-#| fig-width: 12
-#| fig-height: 8
-
-# Compare linguistic indicators across
-# all nine LLM-assigned rhetorical themes
-
-linguistic_theme_summary <- mental_health_context %>%
-  group_by(assigned_theme) %>%
-  summarise(
-    n_comments = n(),
-
-    homophobic_pct = 100 * mean(homophobic_slur, na.rm = TRUE),
-
-    racial_pct = 100 * mean(racial_slur, na.rm = TRUE),
-
-    misogynistic_pct = 100 * mean(misogynistic_term, na.rm = TRUE),
-
-    other_directed_pct = 100 * mean(
-      other_directed_self_harm, na.rm = TRUE
-    ),
-
-    first_person_pct = 100 * mean(
-      first_person_distress, na.rm = TRUE
-    ),
-
-    .groups = "drop"
-  )
-
-print(
-  linguistic_theme_summary,
-  n = Inf,
-  width = Inf
-)
-
-# Create a heatmap for comparing
-# linguistic patterns across themes
-
-linguistic_theme_long <- linguistic_theme_summary %>%
-  pivot_longer(
-    cols = ends_with("_pct"),
-    names_to = "indicator",
-    values_to = "percentage"
-  ) %>%
-  mutate(
-    indicator = recode(
-      indicator,
-      homophobic_pct = "Homophobic slurs",
-      racial_pct = "Racial slurs",
-      misogynistic_pct = "Misogynistic terms",
-      other_directed_pct = "Other-directed self-harm",
-      first_person_pct = "First-person distress"
-    )
-  )
-
-# Create heatmap with accessible colors
-
-ggplot(
-  linguistic_theme_long,
-  aes(
-    x = indicator,
-    y = reorder(assigned_theme, percentage, FUN = max),
-    fill = percentage
-  )
-) +
-  geom_tile(
-    color = "white",
-    linewidth = 1
-  ) +
-  geom_text(
-    aes(
-      label = sprintf("%.2f%%", percentage),
-      color = percentage >=
-        0.65 * max(percentage, na.rm = TRUE)
-    ),
-    size = 3.8,
-    fontface = "bold"
-  ) +
-  scale_color_manual(
-    values = c(
-      "FALSE" = "#222222",
-      "TRUE" = "#FFFFFF"
-    ),
-    guide = "none"
-  ) +
-  scale_fill_gradientn(
-    colors = c(
-      "#F5F5F5",
-      "#E4C9CF",
-      "#C47B89",
-      "#8B3045",
-      "#581C2C"
-    ),
-    limits = c(
-      0,
-      max(linguistic_theme_long$percentage, na.rm = TRUE)
-    ),
-    labels = scales::label_number(suffix = "%")
-  ) +
-  scale_x_discrete(
-    labels = c(
-      "Homophobic slurs" = "Homophobic\nslurs",
-      "Racial slurs" = "Racial\nslurs",
-      "Misogynistic terms" = "Misogynistic\nterms",
-      "Other-directed self-harm" = "Other-directed\nself-harm",
-      "First-person distress" = "First-person\ndistress"
-    ),
-    position = "top"
-  ) +
-  scale_y_discrete(
-    labels = function(x) {
-      stringr::str_to_sentence(gsub("_", " ", x))
-    }
-  ) +
-  labs(
-    title = "Linguistic Indicators Across Incel Rhetorical Themes",
-    subtitle = "Percentage of classified comments containing each indicator",
-    x = NULL,
-    y = NULL,
-    fill = "Percentage of Comments"
-  ) +
-  guides(
-    fill = guide_colorbar(
-      title.position = "top",
-      title.hjust = 0.5,
-      barwidth = grid::unit(9, "cm"),
-      barheight = grid::unit(0.5, "cm")
-    )
-  ) +
-  theme_minimal(base_size = 13) +
-  theme(
-    plot.title = element_text(
-      face = "bold",
-      size = 18,
-      color = "#333333"
-    ),
-    plot.subtitle = element_text(
-      size = 11,
-      color = "#666666",
-      margin = margin(b = 20)
-    ),
-    axis.text.x = element_text(
-      size = 11,
-      face = "bold",
-      color = "#333333",
-      lineheight = 1.1,
-      margin = margin(b = 10)
-    ),
-    axis.text.y = element_text(
-      size = 11,
-      color = "#333333",
-      margin = margin(r = 10)
-    ),
-    axis.ticks = element_blank(),
-    panel.grid = element_blank(),
-    legend.position = "bottom",
-    legend.title = element_text(
-      size = 11,
-      face = "bold",
-      color = "#333333"
-    ),
-    legend.text = element_text(
-      size = 10,
-      color = "#666666"
-    ),
-    legend.box.margin = margin(t = 15),
-    plot.margin = margin(15, 25, 15, 15)
-  )
-```
-
-```{r}
-#| label: hostile-language-theme-distribution
-#| echo: false
-#| results: hide
-#| message: false
-#| warning: false
-#| fig-width: 12
-#| fig-height: 7
-
-
-# Examine how the nine rhetorical themes are
-# distributed across combinations of two
-# hostile-language indicators
-
-hostility_theme_distribution <- mental_health_context %>%
-  mutate(
-    hostility_pattern = case_when(
-      homophobic_slur & other_directed_self_harm ~
-        "Both indicators",
-      homophobic_slur ~
-        "Homophobic slur only",
-      other_directed_self_harm ~
-        "Other-directed self-harm only",
-      TRUE ~
-        "Neither indicator"
-    )
-  ) %>%
-  count(hostility_pattern, assigned_theme, name = "n_comments") %>%
-  group_by(hostility_pattern) %>%
-  mutate(
-    group_total = sum(n_comments),
-    pct_within_pattern = 100 * n_comments / group_total
-  ) %>%
-  ungroup()
-
-print(
-  hostility_theme_distribution,
-  n = Inf,
-  width = Inf
-)
-
-# Visualize the distribution of rhetorical themes
-# within each hostility pattern
-
-ggplot(
-  hostility_theme_distribution,
-  aes(
-    x = hostility_pattern,
-    y = pct_within_pattern,
-    fill = assigned_theme
-  )
-) +
-  geom_col() +
-  scale_fill_manual(
-    values = c(
-      "concrete_action_planning" = "#999999",
-      "discussion_of_violence" = "#E69F00",
-      "encouragement_of_violence" = "#8B3045",
-      "grievance_and_hopelessness" = "#0072B2",
-      "nonviolent_action_strategies" = "#009E73",
-      "other_or_unclear" = "#D9D9D9",
-      "personal_action_intention" = "#56B4E9",
-      "self_harm_expressions" = "#CC79A7",
-      "violence_endorsement" = "#D55E00"
-    ),
-    labels = function(x) {
-      stringr::str_to_sentence(gsub("_", " ", x))
-    }
-  ) +
-  scale_x_discrete(
-    labels = function(x) {
-      group_sizes <- hostility_theme_distribution %>%
-        distinct(hostility_pattern, group_total)
-
-      paste0(
-        x,
-        "\n(n = ",
-        scales::comma(
-          group_sizes$group_total[
-            match(x, group_sizes$hostility_pattern)
-          ]
-        ),
-        ")"
-      )
-    }
-  ) +
-  scale_y_continuous(
-    labels = scales::label_number(suffix = "%")
-  ) +
-  labs(
-    x = "Hostility Pattern",
-    y = "Percentage of Comments",
-    fill = "Rhetorical Theme"
-  ) +
-  theme_minimal() +
-  theme(
-    axis.text.x = element_text(angle = 25, hjust = 1)
-  )
-```
-
-```{r}
-#| label: self-harm-theme-validation
-#| echo: false
-#| results: hide
-#| message: false
-#| warning: false
-#| fig-width: 12
-#| fig-height: 8
-#| include: false
-
-
-# Examine first-person distress and
-# other-directed self-harm indicators
-# within each rhetorical theme
-
-self_harm_context_summary <- mental_health_context %>%
-  mutate(
-    self_harm_context = case_when(
-      first_person_distress & other_directed_self_harm ~
-        "Both indicators",
-      first_person_distress ~
-        "First-person distress only",
-      other_directed_self_harm ~
-        "Other-directed self-harm only",
-      TRUE ~
-        "Neither indicator"
-    )
-  ) %>%
-  count(
-    assigned_theme,
-    self_harm_context,
-    name = "n_comments"
-  ) %>%
-  group_by(assigned_theme) %>%
-  mutate(
-    theme_total = sum(n_comments),
-    pct_within_theme = round(
-      100 * n_comments / theme_total,
-      2
-    )
-  ) %>%
-  ungroup()
-
-print(
-  self_harm_context_summary,
-  n = Inf,
-  width = Inf
-)
-
-# Visualize the distribution of indicators
-# within each rhetorical theme
-
-ggplot(
-  self_harm_context_summary,
-  aes(
-    x = reorder(assigned_theme, theme_total),
-    y = pct_within_theme,
-    fill = self_harm_context
-  )
-) +
-  geom_col() +
-  coord_flip() +
-  labs(
-    title = "Self-Harm Language Context Across Rhetorical Themes",
-    subtitle = "Distribution of first-person and other-directed indicators",
-    x = "LLM-assigned theme",
-    y = "Percentage of comments",
-    fill = "Language context"
-  ) +
-  theme_minimal()
-```
-
-### Interpretation
-
-The heatmap shows that misogynistic terminology is common across grievance, endorsement and encouragement, while racial (3.98%) and homophobic (2.87%) slurs are particularly prominent in encouragement. First-person distress is most prevalent in self-harm expressions (1.42%); other-directed self-harm language is concentrated in self-harm expressions (5.84%) and encouragement (3.11%).
-
-The stacked chart reverses the comparison, showing theme composition within hostility-pattern groups rather than indicator prevalence within themes. Together, the visuals distinguish personal distress from other-directed hostility and show why overlapping indicators warrant further analysis. Neither indicator is a validated measure of intent.
+Together, these findings suggest that the relationship between mental health-related language and violence-related rhetoric is better understood by distinguishing expressions of personal distress from hostility directed toward others. The observed overlap between other-directed self-harm language and discriminatory language motivates the statistical analyses in the following section, which examine these associations more systematically.
 
 # Statistical Associations Between Hostile Language and Violence-Related Rhetoric
+
+Sections 3 and 4 describe how discriminatory and distress-related language is distributed across rhetorical categories. Here, we examine whether particular linguistic indicators are associated with violence-related classifications, both individually and in combination. We then narrow our focus to encouragement of violence and examine whether its prevalence changes with the number of discriminatory-language categories present.
+
+### Reading the statistical results
+
+We use logistic regression because the outcome has two possible values: a comment receives the classification of interest or it does not. In Sections 5.1–5.3, the outcome is membership in the violence-related subgroup. In Section 5.6, the outcome is specifically encouragement of violence.
+
+- **Odds ratio (OR):** An estimate of how the odds of the outcome differ between groups. An OR of 1 indicates no association, an OR above 1 indicates higher odds, and an OR below 1 indicates lower odds. Odds are calculated as probability divided by one minus probability; twice the odds does not necessarily mean twice the probability.
+- **95% confidence interval (CI):** A range reflecting uncertainty in the estimated odds ratio under the model assumptions. Wider intervals indicate less precise estimates.
+- **P-value:** Measures how incompatible the observed estimate is with the null hypothesis of no association (OR = 1), under the model assumptions. We use .05 as a conventional significance threshold. A small p-value does not establish causation or practical importance.
+- **Reference group:** The comparison category against which an odds ratio is calculated. The intercept represents baseline log-odds (or baseline odds when exponentiated) for the reference values of all predictors. We retain intercepts in the models but omit them from the displayed tables because our focus is on differences between groups. In year-adjusted models, the baseline also refers to the reference year.
+
+These analyses are exploratory and operate at the comment level. The models use conventional, unadjusted-for-clustering standard errors; repeated comments from the same authors may violate independence assumptions. P-values are nominal and are not corrected for multiple comparisons. The outcome and predictors are derived from the same text, so the results describe associations with rhetorical classifications rather than independent evidence of individual radicalization or violent behavior.
+
 
 ```{r}
 #| label: regression-table-helper
@@ -3012,6 +3181,8 @@ make_regression_table <- function(model, caption,
     exponentiate = TRUE,
     conf.int = TRUE
   )
+
+  results <- results %>% filter(term != "(Intercept)")
 
   if (exclude_year) {
     results <- results %>%
@@ -3082,6 +3253,10 @@ make_regression_table <- function(model, caption,
 
 
 ## Modeling Hostile Language and Violence-Related Rhetoric
+
+The findings in Section 4.6 motivate a closer examination of two forms of discriminatory language: homophobic and racial slurs. We fit separate models pairing each slur indicator with other-directed self-harm language. Both models use the same outcome, violence-related classification, and the same statistical method. The models do not control for the other slur category.
+
+Each model estimates the association of a slur when other-directed language is absent, the association of other-directed language when that slur is absent, and an interaction between the two. The interaction asks whether their combined association exceeds or falls below what would be expected by multiplying the two individual odds ratios. An interaction OR of 1 means no additional multiplicative association.
 
 ```{r}
 #| label: hostile-language-interaction-model
@@ -3247,14 +3422,14 @@ make_regression_table(
 bind_rows(
   mental_health_context %>%
     transmute(
-      Indicator = "Homophobic slur",
+      Indicator = "Homophobic language model",
       Present = homophobic_slur,
       Other_directed = other_directed_self_harm,
       violence_group
     ),
   mental_health_context %>%
     transmute(
-      Indicator = "Racial slur",
+      Indicator = "Racial language model",
       Present = racial_slur,
       Other_directed = other_directed_self_harm,
       violence_group
@@ -3289,15 +3464,14 @@ bind_rows(
     `Violence-related`
   ) %>%
   mutate(
-    across(
-      where(is.numeric),
-      scales::comma
-    )
+    `Violence-related (%)` = sprintf("%.2f%%", 100 * `Violence-related` /
+      (`Other comments` + `Violence-related`)),
+    across(where(is.numeric), scales::comma)
   ) %>%
   knitr::kable(
     format = "html",
     caption = "Comment counts underlying the interaction models",
-    align = c("l", "c", "c", "r", "r"),
+    align = c("l", "c", "c", "r", "r", "r"),
     escape = TRUE
   ) %>%
   kableExtra::kable_styling(
@@ -3347,9 +3521,181 @@ bind_rows(
   )
 ```
 
+
+```{r}
+#| label: display-hostility-observed-percentages
+#| echo: false
+#| message: false
+#| warning: false
+#| cache: false
+#| fig-width: 11
+#| fig-height: 6
+
+# Calculate observed counts and percentages
+
+hostility_observed <- bind_rows(
+  mental_health_context %>%
+    transmute(
+      Model = "Homophobic language model",
+      slur = homophobic_slur,
+      directed = other_directed_self_harm,
+      violence_group
+    ),
+  mental_health_context %>%
+    transmute(
+      Model = "Racial language model",
+      slur = racial_slur,
+      directed = other_directed_self_harm,
+      violence_group
+    )
+) %>%
+  filter(
+    !is.na(slur),
+    !is.na(directed),
+    !is.na(violence_group)
+  ) %>%
+  mutate(
+    Pattern = case_when(
+      slur & directed ~ "Both detected",
+      slur ~ "Slur only",
+      directed ~ "Other-directed only",
+      TRUE ~ "Neither detected"
+    ),
+    Pattern = factor(
+      Pattern,
+      levels = c(
+        "Neither detected",
+        "Slur only",
+        "Other-directed only",
+        "Both detected"
+      )
+    )
+  ) %>%
+  group_by(Model, Pattern) %>%
+  summarise(
+    n_comments = n(),
+    matching_comments = sum(
+      violence_group == "Violence-related"
+    ),
+    percentage = 100 * mean(
+      violence_group == "Violence-related"
+    ),
+    .groups = "drop"
+  )
+
+# Plot observed percentages and counts
+
+ggplot(
+  hostility_observed,
+  aes(
+    x = Pattern,
+    y = percentage,
+    fill = Model
+  )
+) +
+  geom_col(
+    position = position_dodge(width = 0.8),
+    width = 0.7
+  ) +
+  geom_text(
+    aes(label = sprintf("%.1f%%", percentage)),
+    position = position_dodge(width = 0.8),
+    vjust = -0.5,
+    size = 3.7,
+    fontface = "bold",
+    color = "#333333"
+  ) +
+  geom_text(
+    aes(
+      y = percentage / 2,
+      label = scales::comma(matching_comments)
+    ),
+    position = position_dodge(width = 0.8),
+    size = 3.2,
+    fontface = "bold",
+    color = "white"
+  ) +
+  scale_fill_manual(
+    values = c(
+      "Homophobic language model" = "#0072B2",
+      "Racial language model" = "#8B3045"
+    )
+  ) +
+  scale_y_continuous(
+    labels = scales::label_number(suffix = "%"),
+    expand = expansion(mult = c(0, 0.18))
+  ) +
+  labs(
+    title = "Violence-Related Classification by Hostile-Language Pattern",
+    subtitle = "Observed percentages within each indicator combination",
+    x = NULL,
+    y = "Violence-Related Comments (%)",
+    fill = NULL,
+    caption = paste(
+      "Numbers inside bars indicate violence-related comments.",
+      "\nThe two models use different slur indicators; their groups can overlap."
+    )
+  ) +
+  guides(
+    fill = guide_legend(nrow = 1)
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(
+      face = "bold",
+      size = 18,
+      color = "#333333"
+    ),
+    plot.subtitle = element_text(
+      size = 11,
+      color = "#666666",
+      margin = margin(b = 18)
+    ),
+    axis.text.x = element_text(
+      size = 11,
+      color = "#333333"
+    ),
+    axis.text.y = element_text(
+      size = 10,
+      color = "#666666"
+    ),
+    axis.title.y = element_text(
+      size = 11,
+      margin = margin(r = 12)
+    ),
+    panel.grid.major.x = element_blank(),
+    panel.grid.major.y = element_line(
+      color = "#E8E8E8"
+    ),
+    panel.grid.minor = element_blank(),
+    legend.position = "bottom",
+    legend.text = element_text(
+      size = 11,
+      color = "#333333"
+    ),
+    legend.key.size = grid::unit(0.5, "cm"),
+    legend.spacing.x = grid::unit(0.5, "cm"),
+    legend.box.margin = margin(t = 15),
+    plot.caption = element_text(
+      size = 10,
+      color = "#666666",
+      hjust = 0,
+      face = "italic",
+      margin = margin(t = 15)
+    ),
+    plot.margin = margin(15, 25, 15, 15)
+  )
+```
+
 ### Interpretation
 
-The separate logistic models estimate odds of a violence-related classification. When other-directed language is absent, homophobic and racial slurs are associated with odds ratios of 2.21 and 3.51, respectively. When the corresponding slur is absent, other-directed language has odds ratios of 5.87 and 6.69. The homophobic interaction is positive (OR 1.74, p < .001); the racial interaction is not statistically significant (OR 1.29, p = .275). Interaction odds ratios describe additional multiplicative associations beyond main effects. The group-size table shows that joint matches are rare, and the separate models do not establish that the interactions differ significantly from one another.
+The observed percentages provide an intuitive starting point. Approximately 5.1% of comments containing neither indicator are classified as violence-related in each comparison. This increases to 55.0% for comments containing both homophobic slurs and other-directed self-harm language and 61.6% for comments containing both racial slurs and other-directed self-harm language.
+
+The regression models help distinguish individual associations from the additional association of their combination. In the homophobic model, slurs are associated with 2.21 times the odds of violence-related classification when other-directed language is absent. Other-directed language is associated with 5.87 times the odds when homophobic slurs are absent. Both associations have p-values below .001. Without an interaction, the expected combined odds ratio would be 2.21 × 5.87 = 12.97. The interaction OR of 1.74 (95% CI: 1.28–2.37, p < .001) indicates that the estimated combined odds are an additional 74% higher than this multiplicative expectation.
+
+In the racial model, the corresponding individual odds ratios are 3.51 and 6.69 (both p < .001). The interaction OR is 1.29 (95% CI: 0.82–2.04, p = .275). Although both indicators are individually associated with higher odds, the confidence interval includes 1, so there is insufficient evidence of an additional multiplicative association.
+
+The different p-values reflect different estimates and uncertainty, not different significance thresholds. Only 222 comments contain both homophobic slurs and other-directed language, and only 86 contain both racial slurs and other-directed language. The smaller racial overlap group contributes to uncertainty. A significant interaction in one model and a nonsignificant interaction in another does not establish that the interactions differ statistically. Nor does it mean racial language is less associated with violence-related rhetoric. These are associations with classifications, not evidence of actual violent intentions.
 
 ## Checking Associations Across Years
 
@@ -3472,9 +3818,46 @@ hostility_yearly %>%
   )
 ```
 
+```{r}
+#| label: display-hostility-yearly-plot
+#| echo: false
+#| message: false
+#| warning: false
+#| cache: false
+#| fig-width: 12
+#| fig-height: 7
+
+hostility_yearly %>%
+  pivot_longer(cols = c(homophobic_pct, racial_pct, other_directed_pct,
+    both_pct, racial_both_pct), names_to = "indicator", values_to = "percentage") %>%
+  mutate(indicator = recode(indicator,
+    homophobic_pct = "Homophobic slurs", racial_pct = "Racial slurs",
+    other_directed_pct = "Other-directed self-harm",
+    both_pct = "Homophobic + other-directed", racial_both_pct = "Racial + other-directed")) %>%
+  ggplot(aes(year, percentage, color = violence_group,
+    linetype = violence_group, shape = violence_group)) +
+  geom_line(linewidth = .9) + geom_point(size = 2) +
+  facet_wrap(~indicator, scales = "free_y", ncol = 3) +
+  scale_color_manual(values = c("Violence-related" = "#8B3045", "Other comments" = "#0072B2")) +
+  scale_linetype_manual(values = c("Violence-related" = "solid", "Other comments" = "dashed")) +
+  scale_shape_manual(values = c("Violence-related" = 16, "Other comments" = 15)) +
+  scale_x_continuous(breaks = sort(unique(hostility_yearly$year))) +
+  scale_y_continuous(labels = scales::label_number(suffix = "%")) +
+  labs(title = "Hostile-Language Patterns Across Years", x = NULL,
+    y = "Percentage within comment group", color = NULL, shape = NULL, linetype = NULL,
+    caption = "Panels use different y-axis scales. Classification coverage varies by year.") +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "bottom", axis.text.x = element_text(angle = 45, hjust = 1),
+    strip.background = element_rect(fill = "#F8EEF0", color = NA),
+    strip.text = element_text(face = "bold"), panel.grid.minor = element_blank(),
+    plot.title = element_text(face = "bold", size = 18), plot.caption = element_text(hjust = 0))
+```
+
 ### Interpretation
 
-Both slur indicators and other-directed language are more prevalent in violence-related comments in each year. Joint matches become more visible in later years, but small counts and unequal coverage make temporal comparisons uncertain. We therefore include year as a categorical predictor in the next models.
+Both slur indicators and other-directed self-harm language are more prevalent in violence-related comments than in other comments in each year. This suggests that the overall descriptive pattern is not confined to a single year. Joint matches become more visible in later years, although their rarity, rounding and unequal classification coverage make temporal comparisons uncertain.
+
+This section is descriptive: the percentages do not test whether associations differ significantly across years. Because the classified sample is disproportionately drawn from 2023, the next analysis includes year as a categorical predictor to account for differences in baseline odds across years.
 
 ## Adjusting for Year
 
@@ -3640,11 +4023,42 @@ make_regression_table(
   )
 ```
 
+```{r}
+#| label: display-hostility-adjustment-comparison
+#| echo: false
+#| message: false
+#| warning: false
+#| cache: false
+
+bind_rows(
+  hostility_model_results %>% mutate(Model = "Homophobic slurs", Adjustment = "Original"),
+  racial_hostility_model_results %>% mutate(Model = "Racial slurs", Adjustment = "Original"),
+  hostility_year_adjusted_results %>% mutate(Model = "Homophobic slurs", Adjustment = "Year-adjusted"),
+  racial_hostility_year_adjusted_results %>% mutate(Model = "Racial slurs", Adjustment = "Year-adjusted")
+) %>%
+  filter(term != "(Intercept)") %>%
+  mutate(Predictor = case_when(
+    grepl(":", term) ~ "Interaction",
+    term == "other_directed_self_harmTRUE" ~ "Other-directed self-harm",
+    TRUE ~ "Slur present")) %>%
+  transmute(Model, Predictor, Adjustment, OR = sprintf("%.2f", odds_ratio)) %>%
+  pivot_wider(names_from = Adjustment, values_from = OR) %>%
+  knitr::kable(format = "html", caption = "Odds ratios before and after adjustment for year") %>%
+  kableExtra::kable_styling(bootstrap_options = c("striped", "hover", "responsive"), full_width = TRUE) %>%
+  kableExtra::row_spec(0, bold = TRUE, color = "white", background = "#8B3045")
+```
+
 ### Interpretation
 
-After adjustment for year, the homophobic and racial slur odds ratios remain 2.14 and 3.31, and the corresponding other-directed language odds ratios are 5.55 and 6.31. The homophobic interaction remains significant (OR 1.73, p < .001), whereas the racial interaction does not (OR 1.33, p = .218). The associations persist within these models; adjustment does not eliminate selection bias or account for all overlapping indicators.
+The year-adjusted models compare comments within the same year while retaining the original linguistic predictors and interactions. Year is included as a categorical variable rather than assuming a linear time trend. Its coefficients are omitted from the displayed tables because our focus is on linguistic associations.
+
+In the homophobic model, the slur odds ratio changes from 2.21 to 2.14, the other-directed language odds ratio from 5.87 to 5.55, and the interaction from 1.74 to 1.73 (p < .001). In the racial model, the corresponding estimates change from 3.51 to 3.31, 6.69 to 6.31, and 1.29 to 1.33 (interaction p = .218). All individual linguistic associations remain statistically significant. The interaction involving homophobic slurs remains significant, while the racial interaction remains nonsignificant.
+
+The similarity of the estimates suggests that the observed associations persist after accounting for year in these models. This does not demonstrate that the associations are identical in every year, since the models assume common linguistic coefficients across years. Adjustment also does not correct unequal sampling coverage, account for all overlapping indicators, or establish causality.
 
 ## Combining Different Types of Discriminatory Language
+
+We now shift from specific pairs of hostile-language indicators to the breadth of discriminatory language. Each comment receives a count from zero to three based on whether racial slurs, homophobic slurs, and misogynistic incel terminology are present. The first table establishes how common each overlap level is.
 
 ```{r}
 #| label: discriminatory-language-combinations
@@ -3780,9 +4194,14 @@ discrimination_combination_summary %>%
 
 ### Interpretation
 
-Most comments (92.24%) match none of the three dictionaries; 48,482 match one, 1,025 match two and only 22 match all three. The count measures breadth of dictionary matches, not frequency or severity of hostility.
+Most comments (92.24%) contain none of the selected discriminatory-language categories. Of the remaining comments, 48,482 match one category, 1,025 match two, and only 22 match all three. The count measures the breadth of dictionary matches, not the number of slurs used or the severity of hostility. A count of zero does not establish that a comment contains no discriminatory or hostile language.
+
+The rarity of multiple-category matches is important for the next analyses: estimates based on the highest overlap group are especially sensitive to individual comments.
 
 ## Discriminatory Language and Encouragement of Violence
+
+We focus specifically on encouragement of violence because the preceding analyses identified it as a theme of interest. Unlike the broader violence-related outcome used above, this outcome includes only comments assigned to the encouragement-of-violence theme. Percentages use all comments at each overlap level as the denominator.
+
 
 ```{r}
 #| label: discrimination-count-encouragement
@@ -3820,7 +4239,7 @@ discrimination_encouragement_summary <- mental_health_context %>%
 
 print(discrimination_encouragement_summary)
 
-# Plot the relationship
+# Plot percentages, counts, and total group sizes
 
 ggplot(
   discrimination_encouragement_summary,
@@ -3842,6 +4261,34 @@ ggplot(
     fontface = "bold",
     color = "#333333"
   ) +
+  geom_text(
+    aes(
+      y = encouragement_pct / 2,
+      label = scales::comma(n_encouragement)
+    ),
+    size = 3.5,
+    fontface = "bold",
+    color = "white"
+  ) +
+  scale_x_discrete(
+    labels = function(x) {
+      totals <- discrimination_encouragement_summary
+
+      paste0(
+        x,
+        "\n(n = ",
+        scales::comma(
+          totals$n_comments[
+            match(
+              x,
+              as.character(totals$discrimination_count)
+            )
+          ]
+        ),
+        ")"
+      )
+    }
+  ) +
   scale_y_continuous(
     labels = scales::label_number(suffix = "%"),
     expand = expansion(mult = c(0, 0.18))
@@ -3850,7 +4297,11 @@ ggplot(
     title = "Encouragement of Violence by Discriminatory-Language Overlap",
     subtitle = "Percentage of comments classified as encouragement of violence",
     x = "Number of Discriminatory-Language Categories",
-    y = "Percentage of Comments"
+    y = "Percentage of Comments",
+    caption = paste(
+      "Numbers inside bars indicate encouragement-of-violence comments.",
+      "\nSample sizes below each category indicate total comments."
+    )
   ) +
   theme_minimal(base_size = 13) +
   theme(
@@ -3867,7 +4318,8 @@ ggplot(
     axis.text.x = element_text(
       size = 12,
       face = "bold",
-      color = "#333333"
+      color = "#333333",
+      lineheight = 1.2
     ),
     axis.text.y = element_text(
       size = 11,
@@ -3886,6 +4338,13 @@ ggplot(
       color = "#E8E8E8"
     ),
     panel.grid.minor = element_blank(),
+    plot.caption = element_text(
+      size = 10,
+      color = "#666666",
+      hjust = 0,
+      face = "italic",
+      margin = margin(t = 15)
+    ),
     plot.margin = margin(15, 25, 15, 15)
   )
 ```
@@ -3953,9 +4412,13 @@ discrimination_encouragement_summary %>%
 
 ### Interpretation
 
-Encouragement-of-violence prevalence rises from 2.07% with no selected discriminatory categories to 5.01% with one and 9.66% with two (approximately 2.4 and 4.7 times the baseline prevalence). The three-category estimate is 27.27%, but represents only six of 22 comments. The descriptive pattern across the first three groups motivates adjustment for year and other-directed hostility.
+The proportion classified as encouragement of violence increases from 2.07% among comments matching no selected discriminatory categories to 5.01% among those matching one and 9.66% among those matching two. These are approximately 2.4 and 4.7 times the baseline prevalence, respectively. These are descriptive prevalence ratios, not logistic regression odds ratios.
+
+The highest observed prevalence is 27.27% among comments matching all three categories, but this represents only six of 22 comments. Each additional comment would change that percentage by about 4.55 percentage points. The pattern across the larger groups motivates a regression analysis examining whether the association persists after accounting for year and other-directed hostility.
 
 ## Adjusted Associations With Encouragement of Violence
+
+We fit a logistic regression to examine whether the descriptive association persists when accounting for year and other-directed self-harm language. The number of discriminatory categories is treated as categorical, allowing each level to have a separate association relative to zero categories.
 
 ```{r}
 #| label: adjusted-discrimination-encouragement-model
@@ -4063,9 +4526,13 @@ make_regression_table(
 
 ### Interpretation
 
-Relative to zero categories, adjusted odds ratios for encouragement are 2.36 (95% CI 2.26–2.47), 4.00 (3.21–4.94) and 13.72 (4.73–34.32) for one, two and three categories. Other-directed language is also strongly associated (OR 12.80, 95% CI 11.45–14.29). The widest interval reflects the sparse three-category group. Because predictors and labels derive from the same text, these associations may partly reflect classification criteria rather than independent evidence of radicalization.
+After accounting for year and other-directed self-harm language, comments matching one discriminatory category have 2.36 times the odds of encouragement-of-violence classification compared with comments matching none (95% CI: 2.26–2.47). The corresponding odds ratios are 4.00 for two categories (95% CI: 3.21–4.94) and 13.72 for three categories (95% CI: 4.73–34.32). Each comparison uses zero categories as its reference, rather than comparing adjacent categories. Other-directed language is also associated with higher odds (OR 12.80, 95% CI: 11.45–14.29), holding year and category count constant. All four reported associations have p-values below .001.
+
+The results support an association between broader discriminatory-language overlap and encouragement of violence within the classified sample. However, the very wide interval for three categories reflects the sparse group, and the model does not formally test a linear trend or differences between adjacent categories. Because predictors and labels derive from the same text, the associations may partly reflect classification criteria rather than independent evidence of radicalization.
 
 ## Discriminatory-Language Overlap Across Rhetorical Themes
+
+Finally, we examine whether the pattern observed for encouragement also appears in other rhetorical themes. Each percentage represents the share of all comments at a given overlap level assigned to the theme shown, rather than the percentage of that theme containing discriminatory language.
 
 ```{r}
 #| label: discrimination-gradient-across-themes
@@ -4113,6 +4580,9 @@ print(
 # Compare selected rhetorical themes visually
 
 discrimination_theme_gradient %>%
+  select(discrimination_count, assigned_theme, pct_within_count) %>%
+  tidyr::complete(discrimination_count, assigned_theme,
+    fill = list(pct_within_count = 0)) %>%
   filter(
     assigned_theme %in% c(
       "grievance_and_hopelessness",
@@ -4226,7 +4696,9 @@ discrimination_theme_gradient %>%
 
 ### Interpretation
 
-Encouragement shows the clearest increasing prevalence across discriminatory-language overlap groups; discussion and endorsement also generally increase, while personal intention declines. Concrete action planning is rare and has no observed comments in the two- or three-category groups. This reinforces the TF-IDF distinction between hostile expression and concrete planning, without establishing that the latter is unrelated to discriminatory language. Panels have independent scales, and the highest-overlap group contains only 22 comments.
+Encouragement of violence shows the clearest increasing prevalence across discriminatory-language overlap groups. Discussion and endorsement of violence also generally increase, while personal action intention declines. Concrete action planning is rare, with no observed comments in the two- or three-category groups. This is consistent with the earlier TF-IDF finding that distinctive discriminatory vocabulary is not necessarily concentrated in concrete planning. It does not establish that planning is unrelated to discriminatory language.
+
+Each panel uses a separate vertical scale, so the apparent steepness of lines cannot be compared directly across panels. Only 22 comments match all three categories, making the final points particularly uncertain. Overall, the findings distinguish hostile expression and encouragement from more specific action-oriented rhetoric without treating the themes as stages of individual radicalization.
 
 # PIRUS Analysis of Incel-Related Radicalization Cases
 
@@ -4317,7 +4789,11 @@ tibble::tibble(
 
 ### Interpretation
 
-The [Profiles of Individual Radicalization in the United States (PIRUS)](https://www.start.umd.edu/data-tools/profiles-individual-radicalization-united-states-pirus) V5 dataset is compiled by START at the University of Maryland from publicly documented U.S. radicalization cases for research. We use the local `PIRUSV5.csv` release and select records containing code 19 in any of three ideological subcategory fields: 148 of 3,528 individuals (4.2%). Code 19 combines male supremacist and incel ideology, so the subset is broader than confirmed incel membership. **[Confirm download date and exact release citation before submission.]**
+The [Profiles of Individual Radicalization in the United States (PIRUS)](https://www.start.umd.edu/data-tools/profiles-individual-radicalization-united-states-pirus) dataset was developed by the National Consortium for the Study of Terrorism and Responses to Terrorism (START) at the University of Maryland. The dataset draws on publicly documented cases of radicalization in the United States and provides information about individuals' ideological affiliations, backgrounds, and involvement in extremist activities.
+
+Version 5 of the dataset was downloaded from the START website on September 16, 2026, and imported into R using the `PIRUSV5.csv` file. To construct a subset relevant to this project, we selected individuals with ideological subcategory code 19 (Male Supremacist/Incel) in at least one of the three ideological subcategory fields. This produced a subset of 148 individuals, representing approximately 4.2% of the 3,528 individuals in the full dataset.
+
+Because code 19 encompasses both male supremacist and incel ideologies, this subset is broader than individuals with confirmed membership in incel communities. Unlike the forum dataset, which examines individual comments, PIRUS provides individual-level information about documented cases of radicalization. It therefore serves as a complementary data source for exploring relationships between ideological overlap and documented extremist behavior, rather than directly validating the patterns observed in online incel discourse.
 
 | Field | Meaning | Illustrative value |
 |---|---|---|
@@ -4751,6 +5227,8 @@ Of 148 cases, 76 (51.35%) are coded violent and 72 nonviolent. Violence coding i
 
 ## Examining the Extent of Violent Plotting
 
+To examine the relationship between ideological overlap and recorded plotting extent, advanced plotting was defined as plot extent codes 3–5, encompassing the acquisition or possession of materials, attempted execution, and successful execution. This threshold was selected to distinguish preliminary planning from more concrete preparation or action.
+
 ```{r}
 #| label: pirus-plot-preparation-summary
 #| include: false
@@ -5140,7 +5618,7 @@ pirus_incel %>%
 
 ### Interpretation
 
-Recorded plot extent is concentrated at the endpoints: 72 individuals have no recorded plot and 51 have the highest code; 25 occupy intermediate categories. The cross-tabulation shows that nonzero plot extent corresponds to violent coding in this subset. These closely related measures are not independent confirmation, and the ordinal scale does not track individuals through time.
+Individuals classified as nonviolent have a plot extent of 0, while individuals classified as violent have plot extent values ranging from 1 to 5. This demonstrates the close relationship between the two variables. While the violence indicator distinguishes violent from nonviolent cases, plot extent provides additional information about the degree of planning and execution documented in each case.
 
 ## Ideological Overlap and Plotting Extent
 
@@ -5367,127 +5845,7 @@ pirus_ideology_progression_summary %>%
 
 Plot extent codes 3–5 occur in 54.5% (6/11), 76.2% (16/21) and 37.1% (43/116) of individuals with one, two and three recorded ideologies. Violent coding also declines across these groups (100%, 85.7%, 40.5%). There is no consistent positive gradient comparable to the forum encouragement results. The measures differ in unit and meaning; PIRUS allows at most three categories, and group sizes vary substantially.
 
-## Year of Exposure
-
-```{r}
-#| label: incel-exposure-year
-#| echo: false
-#| results: hide
-#| message: false
-#| warning: false
-#| fig-width: 11
-#| fig-height: 5
-#| cache: false
-
-pirus_incel %>%
-  mutate(
-    Group = if_else(
-      if_any(
-        starts_with("Ideological_Sub_Category"),
-        ~ !is.na(.x) & .x == 21
-      ),
-      "Also Pro-Trump extremist",
-      "No Pro-Trump classification"
-    )
-  ) %>%
-  filter(!is.na(Year_Exposure)) %>%
-  count(Year_Exposure, Group) %>%
-  ggplot(
-    aes(
-      x = Year_Exposure,
-      y = n,
-      fill = Group
-    )
-  ) +
-  geom_col(
-    width = 0.7,
-    colour = "white",
-    linewidth = 0.4
-  ) +
-  scale_fill_manual(
-    values = c(
-      "No Pro-Trump classification" = "#0072B2",
-      "Also Pro-Trump extremist" = "#8B3045"
-    )
-  ) +
-  scale_x_continuous(
-    breaks = seq(
-      min(pirus_incel$Year_Exposure, na.rm = TRUE),
-      max(pirus_incel$Year_Exposure, na.rm = TRUE),
-      by = 1
-    )
-  ) +
-  scale_y_continuous(
-    labels = scales::label_comma(),
-    expand = expansion(mult = c(0, 0.10))
-  ) +
-  labs(
-    title = "Incel-Related PIRUS Cases by Year of Exposure",
-    subtitle = "Distinguishing individuals also classified as Pro-Trump extremists",
-    x = "Year of Exposure",
-    y = "Number of Individuals",
-    fill = "Ideological Classification",
-    caption = "Note: Year of exposure refers to when extremist activity first came to public attention,\nnot when an individual first encountered an ideology."
-  ) +
-  theme_minimal(base_size = 13) +
-  theme(
-    plot.title = element_text(
-      face = "bold",
-      size = 18,
-      color = "#333333"
-    ),
-    plot.subtitle = element_text(
-      size = 11,
-      color = "#666666",
-      margin = margin(b = 20)
-    ),
-    axis.text.x = element_text(
-      size = 11,
-      color = "#333333"
-    ),
-    axis.text.y = element_text(
-      size = 11,
-      color = "#666666"
-    ),
-    axis.title.x = element_text(
-      size = 12,
-      margin = margin(t = 12)
-    ),
-    axis.title.y = element_text(
-      size = 12,
-      margin = margin(r = 12)
-    ),
-    panel.grid.major.y = element_line(
-      color = "#E8E8E8",
-      linewidth = 0.3
-    ),
-    panel.grid.major.x = element_blank(),
-    panel.grid.minor = element_blank(),
-    legend.position = "bottom",
-    legend.title = element_text(
-      face = "bold",
-      size = 11,
-      color = "#333333"
-    ),
-    legend.text = element_text(
-      size = 11,
-      color = "#333333"
-    ),
-    legend.box.margin = margin(t = 15),
-    plot.caption = element_text(
-      size = 10,
-      face = "italic",
-      color = "#666666",
-      hjust = 0,
-      margin = margin(t = 15)
-    ),
-    plot.margin = margin(15, 25, 15, 15)
-  )
-```
-
-### Interpretation
-
-Approximately 61% of selected cases became publicly known in 2021, many with a Pro-Trump classification. The political context surrounding the 2020 election and January 2021 may help contextualize this concentration, but the analysis does not establish an event-specific link. Exposure year is public identification, not onset of radicalization; the distribution may reflect case selection and visibility.
+A sensitivity analysis using the stricter threshold of codes 4–5 produced the same overall ordering across ideological groups, suggesting that the observed descriptive pattern is not dependent on the inclusion of category 3.
 
 ## PIRUS Data Quality and Limitations
 
@@ -5640,15 +5998,214 @@ pirus_quality_summary %>%
 
 All 148 cases contain code 19, and no missing or invalid violence, plot-extent or missing exposure-year values were identified by these checks. One duplicate ideology code was detected and distinct-code counting addresses duplication. Completeness does not establish representativeness or coding accuracy.
 
-# Conclusion and open questions
 
-The strongest finding is that discriminatory and other-directed hostile language is associated with violence-related rhetoric, particularly encouragement of violence, rather than uniformly with all action-oriented themes. Grievance dominates identifiable discourse, and concrete planning is rare. The PIRUS comparison adds an important qualification: more recorded ideological categories do not consistently correspond to more extensive documented behavior. Together these findings argue against treating hostile vocabulary as a direct measure of progression toward violence.
+# Conclusion and Open Questions
 
-## Limitations and future research
+## General Conclusions
 
-Only a subset of forum comments was classified, with unequal yearly coverage and unknown representativeness. Repeated comments by the same users may violate independence assumptions in the regression models; reported intervals and p-values are model-based rather than adjusted for user clustering. The language-model labels have structural checks but no demonstrated human agreement assessment here. Keyword dictionaries miss context, indirect language and spelling variants; predictors and outcomes share text, creating possible measurement overlap. Rare categories and small joint groups limit precision. PIRUS is a selected set of documented cases, not a population sample, and its combined male supremacist/incel code and public exposure dates limit interpretation. The datasets cannot establish individual trajectories or causal effects.
+This project sought to better understand the relationship between grievance, discriminatory language, psychological distress, and violence-related rhetoric within online incel communities. Rather than approaching incel discourse as a uniform expression of extremism, this analysis examined the different rhetorical functions that comments serve, how forms of hostility intersect, and whether particular linguistic patterns are more closely associated with expression of violence. The findings suggest that the relationship between grievance, bigotry, and violence, is complex and cannot be adequately understood through any single linguistic or ideological indicator.
 
-Future work could use a stratified human-coded validation sample, more consistent yearly sampling, user-clustered analyses and contextual language coding to test whether the patterns persist. Longitudinal evidence would be needed to examine changes in individual behavior, rather than inferring them from cross-sectional rhetoric.
+One of the most important findings is that grievance and hopelessness dominate identifiable discourse within the classified comments, accounting for approximately 45.3% of the classified dataset. Although violence is an important component of incel ideology and discourse, explicitly violence-related rhetoric represents a considerably smaller proportion of the comments analyzed. Concrete action planning is particularly rare, with only 298 comments assigned to this theme. This distinction is important because it demonstrates that participation in an incel community, expressions of grievance, endorsement of violence, and concrete preparations for violence are not interchangeable. At the same time, the relatively low prevalence of explicit planning does not diminish the harm caused by discriminatory rhetoric, the normalization of violence, or the creation of online environments in which hostility toward marginalized groups is reinforced.
+
+The analysis of discriminatory language revealed that violence-related comments were more likely to contain racial slurs, homophobic slurs, and misogynistic terminology than comments assigned to other rhetorical themes. Although misogynistic terminology was more prevalent overall, racial and homophobic language demonstrated larger relative differences between violence-related and other comments. This suggests that understanding hostility within incel communities requires examining forms of bigotry beyond misogyny alone. These communities may provide spaces in which multiple forms of prejudice coexist and reinforce broader narratives of grievance, exclusion, and hostility.
+
+The analysis of mental health-related language further complicated this relationship. Expressions associated with depression, hopelessness, anxiety, isolation, and self-harm were not uniformly more prevalent within action-oriented rhetoric. More importantly, examining the rhetorical function of suicide-related language revealed a meaningful distinction between expressions of personal distress and language directing self-harm toward others. While first-person distress was not more prevalent within violence-related comments, other-directed self-harm language was substantially more common. This finding demonstrates the importance of distinguishing psychological suffering from interpersonal hostility rather than treating all mental health-related vocabulary as evidence of the same underlying phenomenon.
+
+The regression analyses brought these findings together by examining how discriminatory language and other-directed hostility intersect. Both homophobic and racial language were associated with higher odds of violence-related classification, as was other-directed self-harm language. However, the interaction between homophobic language and other-directed self-harm language provided evidence of an additional association beyond their individual associations. This interaction remained statistically significant after accounting for differences across years. The corresponding racial language interaction was not statistically significant, suggesting that different forms of discriminatory language may function differently within hostile discourse, although this analysis does not establish that the two interactions differ significantly from one another.
+
+A particularly striking pattern emerged when examining the number of discriminatory-language categories present within individual comments. The percentage of comments classified as encouragement of violence increased from approximately 2.07% among comments containing none of the three discriminatory-language categories to 5.01% among comments containing one category, 9.66% among those containing two categories, and 27.27% among those containing all three. This association remained statistically significant after accounting for other-directed self-harm language and year.
+
+However, the distribution of comments across these categories is equally important. Only 22 comments contained all three discriminatory-language categories, six of which were classified as encouragement of violence. In contrast, more than 12,000 comments classified as encouragement of violence contained none of the three dictionary-based indicators. Therefore, although the overlap of discriminatory-language categories was associated with a higher proportion of violence encouragement, it would be inappropriate to treat this overlap as a comprehensive indicator of violence-related rhetoric. The findings demonstrate the importance of considering both relative prevalence and absolute frequency when interpreting potential indicators of harmful discourse.
+
+The distinctive vocabulary analysis also suggested that discriminatory terminology was particularly prominent within encouragement-of-violence rhetoric rather than uniformly across all action-oriented themes. Taken together, these findings suggest that discriminatory language may be especially relevant to understanding the rhetorical justification, normalization, and encouragement of violence, without necessarily providing a direct indication of concrete preparation or individual behavioral intent.
+
+The PIRUS analysis provided an additional perspective by examining documented individuals associated with male supremacist and incel ideologies. The substantial overlap with other ideological classifications, particularly xenophobic and anti-immigrant ideology and Pro-Trump extremism, reinforced the importance of examining incel ideology within a broader landscape of extremist beliefs. However, individuals with more recorded ideological categories did not consistently demonstrate more extensive documented plotting or violent behavior. This finding provides an important qualification to the forum analysis: while the coexistence of multiple forms of hostility may be associated with violence-related rhetoric, ideological breadth does not necessarily correspond to greater behavioral progression toward violence.
+
+Ultimately, the central conclusion of this project is that grievance, psychological distress, discriminatory beliefs, interpersonal hostility, violence endorsement, and concrete action planning represent related but distinct dimensions of online incel discourse. Understanding the relationships between these dimensions requires attention not only to what language is used, but also to how it is used, whom it targets, and what rhetorical function it serves. These distinctions are particularly important when considering how research on online extremist communities might inform prevention and intervention efforts.
+
+## Limitations
+
+### Financial and Computational Constraints
+
+One of the most significant limitations of this project was the financial cost associated with large-scale language model classification. The original cleaned forum dataset contained approximately 5.78 million comments, making comprehensive classification difficult within the resources available for an undergraduate research project. The classification process was funded through a personal budget of approximately $10, which limited both the number of comments that could be classified and the extent to which alternative classification approaches could be explored.
+
+Despite these constraints, 638,231 comments received valid rhetorical theme classifications, representing approximately 11% of the cleaned dataset. Although this is a substantial number of observations, a large sample size does not necessarily guarantee representativeness.
+
+The limited budget also restricted opportunities to compare different language models, repeat classifications, systematically evaluate alternative prompts, and conduct additional validation procedures. Consequently, several methodological decisions reflected practical resource constraints rather than an ideal research design.
+
+### Nonrandom Sampling and Unequal Temporal Coverage
+
+The comments included in the final classified dataset were not selected through a systematic random sampling procedure. As a result, the classified subset cannot be assumed to accurately represent the full forum dataset.
+
+Classification coverage also varied substantially across years. While approximately 5–6% of comments were classified in most years between 2017 and 2022, approximately 30.7% of comments from 2023 were classified. This resulted in a disproportionate representation of more recent discourse within the analytical dataset.
+
+These differences are particularly important when interpreting aggregate theme frequencies and changes in discourse over time. Observed patterns may reflect genuine differences in forum discourse, differences in which comments were classified, or a combination of both. Including year in the regression models accounts for some temporal differences but does not correct for nonrandom selection within individual years.
+
+Accordingly, the reported percentages should be interpreted as characteristics of the classified subset rather than precise estimates of the prevalence of particular rhetorical themes across the entire forum.
+
+### Language Model Classification and Validation
+
+The rhetorical classifications used throughout this project were generated using GPT-4o-mini and a researcher-developed codebook. Although the codebook provided explicit definitions, inclusion and exclusion criteria, illustrative examples, and decision rules, interpreting extremist discourse remains a subjective and context-dependent task.
+
+Incel communities frequently employ specialized terminology, sarcasm, irony, exaggeration, coded references, and language whose meaning depends on familiarity with the broader community. These characteristics may create difficulties for automated classification, particularly when comments are analyzed independently of the surrounding conversation.
+
+Additionally, each comment was assigned a single primary rhetorical theme. While this approach facilitated quantitative comparison, it necessarily simplified comments that may simultaneously express grievance, psychological distress, discriminatory beliefs, violence endorsement, and personal intentions.
+
+The validation procedures conducted in this project established that classifications were structurally consistent with the codebook and expected output format. However, structural validity does not establish classification accuracy. A systematic human-coded validation sample was not developed, and agreement between independent human coders and the language model was not assessed. Similarly, the confidence values generated by the model should not be interpreted as independently validated probabilities of classification accuracy.
+
+These limitations are particularly consequential for rare or conceptually overlapping themes, such as concrete action planning, personal action intention, violence endorsement, and encouragement of violence. Even a relatively small number of classification errors could substantially influence findings involving these categories.
+
+### Keyword-Based Measurement
+
+The discriminatory and mental health-related language indicators were constructed using keyword-based approaches. These methods provide a transparent and reproducible way to identify specific linguistic patterns across a large dataset, but they cannot fully capture the complexity of discriminatory beliefs, psychological distress, or interpersonal hostility.
+
+A comment may express misogyny, racism, or homophobia without containing any of the selected dictionary terms. Conversely, a comment containing a discriminatory term may be quoting another individual, criticizing prejudice, or using language in a context that differs from its anticipated meaning. Specialized community vocabulary, evolving slang, alternative spellings, and coded language may also escape detection.
+
+Similar limitations apply to mental health-related language. The presence of a keyword associated with depression, anxiety, isolation, or self-harm does not establish that the author experiences a particular psychological condition. The absence of these terms likewise does not indicate an absence of psychological distress.
+
+The first-person distress and other-directed self-harm indicators improve upon a purely vocabulary-based approach by incorporating limited contextual information. Nevertheless, they remain dependent on predefined linguistic patterns and cannot account for every way in which distress or hostility may be expressed.
+
+The number of discriminatory-language categories detected within a comment should also not be interpreted as a comprehensive measure of the severity of prejudice. This measure captures the breadth of dictionary matches rather than the intensity, frequency, or underlying ideological significance of discriminatory beliefs.
+
+### Measurement Overlap and Statistical Interpretation
+
+An additional limitation is that the predictor and outcome variables were derived from the same underlying comment text. The language model may have considered discriminatory or hostile language when assigning rhetorical themes, while the keyword-based indicators subsequently measured some of those same linguistic characteristics.
+
+This creates the possibility of measurement overlap, meaning that some observed associations may partially reflect how the rhetorical categories were constructed and assigned rather than entirely independent relationships between distinct phenomena.
+
+The regression analyses also treat individual comments as observations. However, multiple comments may originate from the same users, and comments within the same discussion thread may influence one another. These observations are therefore unlikely to be entirely independent. Because the models did not explicitly account for clustering at the user or discussion-thread level, the reported confidence intervals and p-values may overstate the precision of the estimated associations.
+
+The large number of observations also means that relatively small differences can achieve statistical significance. Statistical significance should therefore be considered alongside effect sizes, absolute frequencies, and the substantive meaning of the observed relationships.
+
+Furthermore, several analyses involved comparisons across multiple linguistic indicators and rhetorical categories. These comparisons were exploratory, and the possibility of chance findings should be considered when interpreting individual statistical tests.
+
+### Rare Themes and Small Subgroups
+
+Although the classified dataset contains more than 600,000 comments, several categories of particular theoretical interest contain relatively few observations.
+
+Concrete action planning, for example, represents only approximately 0.05% of classified comments. Similarly, only 22 comments contained all three discriminatory-language categories. These small subgroup sizes make percentage-based comparisons particularly sensitive to individual observations and potential classification errors.
+
+This limitation is especially relevant when examining the relationship between discriminatory-language overlap and encouragement of violence. Although the observed percentage increases substantially across discriminatory-language categories, the highest category contains very few comments. The magnitude of this relationship should therefore be interpreted cautiously.
+
+The rarity of concrete action planning also limits the ability of this project to draw conclusions about linguistic characteristics associated specifically with preparation for violence, as opposed to the discussion, endorsement, or encouragement of violence.
+
+### Scope and Generalizability of the Forum Dataset
+
+The forum analysis focuses on a single online incel community. Although incels.is provides a substantial source of naturally occurring discourse, its users, norms, moderation practices, and ideological characteristics may differ from those of other incel communities or online spaces associated with the broader manosphere.
+
+The dataset also captures comments rather than the complete experiences or beliefs of the individuals producing them. Individuals who actively participate in an online forum may differ substantially from those who primarily consume its content without posting. Similarly, highly active users may contribute disproportionately to the observed patterns.
+
+The dataset does not provide a comprehensive understanding of users' offline circumstances, psychological histories, interpersonal relationships, or motivations for participating in the community. These factors may be important for understanding why individuals enter, remain in, or disengage from extremist online spaces.
+
+Additionally, the analysis does not include a comparison group of individuals experiencing loneliness, romantic rejection, or psychological distress outside of incel communities. Such a comparison would be valuable for distinguishing experiences that are common across broader populations from rhetorical patterns that are more specific to incel ideology.
+
+### Limitations of the PIRUS Comparison
+
+The PIRUS dataset provides a valuable opportunity to examine documented extremist behavior, but it differs fundamentally from the forum dataset.
+
+PIRUS consists of publicly documented individuals identified through particular inclusion criteria rather than a representative sample of all individuals associated with extremist ideologies. Individuals who engage in more visible activities or receive greater public attention may be more likely to appear in the dataset.
+
+The male supremacist/incel ideological category also encompasses a broader population than individuals who specifically identify as incels. Consequently, the 148 individuals included in this analysis should not be interpreted as a representative sample of incel community members.
+
+The number of recorded ideological categories is likewise an imperfect measure of ideological complexity or commitment. It reflects the classifications available within the PIRUS coding framework and the information documented about each individual. It does not necessarily capture the intensity of ideological beliefs, the order in which those beliefs developed, or the relative importance of each ideology to an individual.
+
+Similarly, the extent-of-plot variable describes documented behavioral outcomes rather than a directly observed sequence of radicalization. Although the analysis examines differences in plotting and violence across ideological groupings, it cannot establish how individuals progressed between these outcomes.
+
+Most importantly, the forum and PIRUS datasets are not linked at the individual level. The analysis cannot determine whether particular forum users subsequently engaged in extremist behavior or whether the individuals documented in PIRUS participated in the forum being studied. The PIRUS analysis therefore provides contextual evidence rather than direct validation of the forum-based findings.
+
+### Causality and Individual Radicalization
+
+The overarching limitation of this project is that it examines associations between rhetorical and ideological characteristics rather than directly observing individual radicalization processes.
+
+The findings cannot establish whether discriminatory language contributes to violence-related beliefs, whether violence-related beliefs increase the use of discriminatory language, or whether both emerge from other underlying psychological, social, or ideological factors.
+
+Similarly, the presence of violence-related rhetoric does not establish that an individual intends to engage in violence. Comments may reflect genuine beliefs, emotional expression, attempts to gain social approval, provocative humor, or other motivations that cannot be reliably determined from text alone.
+
+Understanding progression toward violence would require longitudinal evidence that connects changes in individual beliefs, behaviors, social environments, and online participation over time. Without such evidence, the findings of this project should not be used to assign individual risk levels or predict future violent behavior.
+
+## Future Directions and Implications for Intervention
+
+### Improving Classification and Research Design
+
+A natural next step would be to expand and improve the classification process through additional funding and computational resources. A larger classification budget could support more consistent sampling across years, systematic random selection, comparisons between different language models, and repeated classifications to assess reliability.
+
+Future research should prioritize the development of a stratified human-coded validation sample that includes both common and rare rhetorical themes. Independent human coders could assess the same comments using the existing codebook, allowing for comparisons between human interpretations and automated classifications.
+
+A multi-label classification approach could also provide a more nuanced representation of incel discourse by allowing individual comments to express multiple rhetorical characteristics simultaneously. Rather than requiring a comment to be classified exclusively as grievance, endorsement, or encouragement, future research could examine how these characteristics coexist within the same comment.
+
+Expanding contextual language analysis would also help distinguish discriminatory beliefs from quotations, personal distress from interpersonal hostility, and expressions of violence from concrete behavioral intentions.
+
+### Examining Individual and Community-Level Change
+
+Future research should move beyond individual comments to examine how rhetorical patterns develop across users, discussion threads, and periods of community participation.
+
+Longitudinal analysis could investigate whether individuals' language changes as they become more involved in incel communities, whether exposure to particular forms of rhetoric is associated with subsequent changes in their own language, and whether some individuals demonstrate movement away from hostile or violence-related discourse.
+
+Several important questions emerge from the findings of this project:
+
+- Does participation in incel communities reinforce preexisting grievances and discriminatory beliefs, or does it contribute to the development of new ones?
+- Under what circumstances does personal distress become expressed as hostility toward others?
+- How do community responses, social reinforcement, and perceived belonging influence the normalization of discriminatory or violent rhetoric?
+- Are there identifiable changes in rhetorical behavior that precede disengagement from incel ideology?
+- What distinguishes individuals who express violent grievances but never engage in violent behavior from those who develop concrete intentions or preparations?
+
+Answering these questions would require research designs that incorporate temporal information, community interactions, and, where ethically appropriate, qualitative evidence about individuals' experiences.
+
+### Recognizing Psychological Distress Without Excusing Bigotry
+
+One of the most important implications of this research concerns the relationship between psychological distress and discriminatory ideology.
+
+The prominence of grievance and hopelessness within the forum suggests that experiences of perceived rejection, isolation, inadequacy, and frustration are important components of incel discourse. These experiences deserve consideration when developing strategies intended to prevent individuals from becoming increasingly involved in harmful ideological communities.
+
+However, recognizing psychological suffering must not come at the expense of acknowledging the misogyny, racism, homophobia, dehumanization, and violence directed toward others within these spaces. Psychological distress does not inherently produce discriminatory beliefs, nor does it excuse harassment, prejudice, or violence.
+
+The distinction between first-person distress and other-directed self-harm language is particularly relevant here. Language associated with suicide may represent an expression of suffering in one context and an instrument of interpersonal abuse in another. Interventions that fail to recognize this distinction may overlook important differences between individuals seeking support and individuals using psychological vulnerability as a means of harming others.
+
+Effective prevention should therefore be capable of acknowledging legitimate emotional suffering while directly challenging the harmful ideological frameworks through which that suffering may be interpreted and expressed.
+
+### Developing Differentiated Intervention Strategies
+
+The findings of this project suggest that intervention efforts may benefit from distinguishing between different rhetorical and behavioral characteristics rather than treating all participation in incel communities as equivalent.
+
+Individuals primarily expressing loneliness, hopelessness, or social isolation may benefit from accessible mental health resources, opportunities for social connection, and alternative communities that provide belonging without reinforcing discriminatory beliefs.
+
+Interventions addressing discriminatory rhetoric may require a different emphasis, including challenging dehumanizing narratives, addressing harmful beliefs about gender and entitlement, promoting accountability, and reducing the social reinforcement of prejudice within online communities.
+
+Violence endorsement and encouragement raise additional concerns because they may contribute to environments in which harm against others becomes normalized or socially rewarded. Community-level interventions, including responsible moderation and efforts to disrupt the reinforcement of violent narratives, may therefore be important even when there is no evidence of concrete action planning.
+
+Where credible evidence of threats or preparations for violence exists, intervention may require specialized safeguarding and threat assessment procedures conducted by appropriately trained professionals. Such decisions should be based on contextual and behavioral evidence rather than automated classifications or keyword matches alone.
+
+These approaches are not mutually exclusive. An individual may simultaneously experience psychological distress, hold discriminatory beliefs, and participate in hostile discourse. The challenge is to develop responses that address these overlapping concerns without assuming that every individual follows the same pathway or requires the same intervention.
+
+### Addressing Ideological Overlap
+
+The findings concerning discriminatory-language overlap and the PIRUS ideological classifications also suggest that interventions focused exclusively on misogyny may overlook other important dimensions of incel ideology.
+
+Future research should examine how misogynistic, racist, homophobic, xenophobic, and other extremist narratives intersect within online communities. Understanding these intersections may help explain how individuals encounter broader extremist belief systems and how different ideological narratives reinforce shared perceptions of grievance, hierarchy, and exclusion.
+
+At the same time, the PIRUS findings caution against assuming that the accumulation of extremist ideological categories necessarily corresponds to increasing behavioral risk. Intervention strategies should therefore consider the content, function, and behavioral expression of ideological beliefs rather than relying solely on the number of ideologies or forms of prejudice identified.
+
+This distinction may be particularly important for organizations working across different forms of extremism, as it suggests a potential value in coordinated approaches that address overlapping narratives without treating all extremist communities or individuals as interchangeable.
+
+### Centering the Individuals Harmed by Incel Ideology
+
+Although this project primarily examines the language and behavior of individuals participating in or associated with incel communities, future research and intervention efforts must also consider the experiences of those targeted by these communities.
+
+Women, LGBTQ+ individuals, racial and ethnic minorities, and other targets of discriminatory rhetoric may experience harassment, intimidation, psychological harm, and threats to their safety. These consequences are important regardless of whether the individuals producing the rhetoric subsequently engage in physical violence.
+
+An exclusive focus on preventing violent extremism risks overlooking the ongoing harm caused by the normalization of bigotry and interpersonal abuse. Successful intervention should therefore not be evaluated solely through the prevention of physical violence, but also through reductions in harassment, discriminatory behavior, dehumanization, and the reinforcement of harmful community norms.
+
+Future research should incorporate these broader outcomes when evaluating the effectiveness of prevention, moderation, disengagement, and educational initiatives.
+
+### From Understanding Rhetoric to Preventing Harm
+
+The ultimate value of research on online extremist communities lies not only in identifying patterns of harmful discourse but also in understanding how those patterns might inform efforts to prevent harm.
+
+This project demonstrates the potential of combining computational analysis with psychological and ideological perspectives to examine large-scale online discourse. However, the findings should be understood as a foundation for further investigation rather than a validated framework for predicting violence or identifying dangerous individuals.
+
+Future intervention research should examine whether addressing social isolation, challenging discriminatory beliefs, reducing the reinforcement of hostile rhetoric, and providing meaningful alternatives to extremist community participation can reduce harmful outcomes. The effectiveness of these approaches must be evaluated empirically rather than assumed from the associations observed in this project.
+
+The central challenge is to develop interventions that recognize the humanity and psychological needs of individuals involved in incel communities while maintaining accountability for the harm their beliefs and behaviors may cause. Compassion for individuals experiencing distress and opposition to the bigotry expressed within these communities are not contradictory goals. Rather, both are necessary components of an approach that seeks to prevent radicalization, reduce harm, and support meaningful disengagement from extremist ideology.
 
 # Reproducibility and sources
 
