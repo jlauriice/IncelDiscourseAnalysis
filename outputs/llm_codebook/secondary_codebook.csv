@@ -1,0 +1,13 @@
+variable,category,definition
+stance,endorsing,The author expresses approval or support for the action or idea.
+stance,condemning,The author expresses disapproval or opposition.
+stance,neutral,The author discusses the topic without clear approval or disapproval.
+stance,unclear,The author's stance cannot be determined.
+framing,literal,"The comment appears to express a direct, non-hypothetical statement."
+framing,hypothetical,The comment describes an imagined or conditional scenario.
+framing,joke_or_sarcasm,"The comment appears to use humor, irony, or sarcasm."
+framing,quotation_or_reference,"The comment quotes, paraphrases, or references someone else's statements."
+framing,unclear,The framing cannot be reliably determined.
+action_specificity,none,No identifiable action is proposed or intended.
+action_specificity,vague,An action is mentioned without specific details.
+action_specificity,specific,"The comment describes identifiable steps, preparations, or details of an action."
