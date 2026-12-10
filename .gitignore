@@ -1,0 +1,32 @@
+# R session files
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+
+# RMarkdown and Quarto caches
+*_cache/
+api-cache/
+.quarto/
+_freeze/
+
+# Original incel datasets
+incels_all_comments.rds
+incels.is_AllComments.anon
+
+# Batch management files
+batch_*_submission.rds
+batch_manifest.rds
+
+# Private credentials and API keys
+.Renviron
+.Renviron.*
+.env
+.env.*
+
+# Mac system files
+.DS_Store
+
+# Temporary files
+*.tmp
+*.log
