@@ -38,6 +38,10 @@ batch_manifest.rds
 FinalReport_files/
 FinalReport_Expanded_Hostility_files/
 
+# Previous versions of the final report
+FinalReport_Expanded_Hostility.Rmd
+FinalReport_Expanded_Hostility.html
+
 # Previous revised report
 FinalReport_Revised.Rmd
 FinalReport_Revised.html
