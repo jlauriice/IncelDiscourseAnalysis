@@ -30,3 +30,26 @@ batch_manifest.rds
 # Temporary files
 *.tmp
 *.log
+
+# Additional R history files
+.Rapp.history
+
+# Automatically generated report figures
+FinalReport_files/
+FinalReport_Expanded_Hostility_files/
+
+# Previous revised report
+FinalReport_Revised.Rmd
+FinalReport_Revised.html
+FinalReport_Revised_files/
+
+# Duplicate classification results and raw API outputs
+outputs/incel_llm_classification/batch_*_classifications.csv
+outputs/incel_llm_classification/batch_*_output.jsonl
+
+# LLM batch input files
+outputs/incel_llm_classification/batch_input_*.jsonl
+
+# Exploratory classification inputs and tests
+outputs/llm_codebook/classification_input.csv
+outputs/llm_codebook/full_scale_test_100.csv
