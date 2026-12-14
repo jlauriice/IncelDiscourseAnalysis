@@ -6223,7 +6223,7 @@ This project was developed with reproducibility and transparency in mind. All da
 
 ## GitHub Repository
 
-The project files are available through our [GitHub repository](https://github.com/jlauriice/psychdataproject).
+The project files are available through our [GitHub repository](https://github.com/jlauriice/IncelDiscourseAnalysis).
 
 The repository contains the following primary files and folders:
 
@@ -6378,6 +6378,12 @@ The primary and secondary rhetorical codebooks, classification decision rules, l
 
 # Group Contributions
 
+This project was a collaborative effort, with both group members contributing to the research design, data preparation, analysis, and writing. We worked together throughout the semester, reviewing and revising each other's work, and met weekly on Wednesdays to divide tasks, discuss progress, and work through the analysis. The sections below outline each member's primary areas of responsibility, although many aspects of the project were completed jointly.
+
+The project was initially inspired by a lecture attended by Kate featuring Moonshot CEO Ross Frenett, whose work on online radicalization and intervention sparked the idea for this research. Given this initial connection and interest, Kate took the primary lead in shaping the project's direction and guiding key research decisions. Laurice supported and contributed to these efforts throughout the process, collaborating on the development and execution of the project across the areas detailed below.
+
+The commit history in the project's GitHub repository does not fully capture the contributions of both group members. For part of the semester, Laurice experienced technical difficulties accessing GitHub. During this time, he shared his files with Kate in person during our weekly meetings, and Kate committed and pushed the work to the repository on his behalf. Consequently, some commits attributed to Kate's account contain work completed by Laurice. The commit history should therefore not be interpreted as a complete representation of each member's individual contributions.
+
 **Kate Messitte**
 
 - Development of research questions and theoretical framework.
@@ -6387,13 +6393,12 @@ The primary and secondary rhetorical codebooks, classification decision rules, l
 - Development of classification decision rules and secondary coding dimensions.
 - Implementation of the LLM-assisted batch classification pipeline.
 - Manual review and validation of classification results.
-- Analysis of rhetorical themes and temporal trends.
 - TF-IDF analysis and identification of distinctive vocabulary.
 - Development of discriminatory language and mental health-related indicators.
-- Analysis of relationships between discriminatory language, hostility, and violence-related rhetoric.
+- Analysis of relationships between discriminatory language, mental health-related indicators, and violence-related rhetoric.
 - Development and interpretation of logistic regression models.
 - PIRUS data preparation and analysis of ideological overlap.
-- Development and formatting of all final tables and visualizations.
+- Development and formatting of final tables and visualizations.
 - Interpretation of findings, limitations, and implications for future research.
 - Writing, editing, and formatting of the final report.
 - GitHub repository organization and reproducibility documentation.
@@ -6401,8 +6406,11 @@ The primary and secondary rhetorical codebooks, classification decision rules, l
 **Laurice Jimu**
 
 - Development of research questions and theoretical framework.
-- Project group membership.
 - Background research and annotated bibliography.
-- Dataset identification, acquisition, and cleaning
+- Dataset identification, acquisition, cleaning, and preparation.
 - Analysis of rhetorical themes and temporal trends.
+- Analysis of relationships between discriminatory language and violence-related rhetoric.
 - PIRUS data preparation and analysis of ideological overlap.
+- Interpretation of findings, limitations, and implications for future research.
+- Writing, editing, and formatting of the final report.
+- README development and repository documentation.
