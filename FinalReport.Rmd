@@ -692,6 +692,7 @@ These checks establish the structural validity and completeness of the classific
 
 ```{r}
 #| label: theme-frequency-analysis
+#| fig-alt: "Horizontal bar chart of the percentage of 638,231 classified comments assigned to each of nine rhetorical themes, sorted from most to least common. Grievance and hopelessness is the largest at 45.3 percent, followed by other or unclear at 41.3 percent. Encouragement of violence (2.31 percent), discussion of violence (2.03 percent), and violence endorsement (0.88 percent) are much smaller, and concrete action planning is the smallest at about 0.05 percent, or 298 comments."
 #| echo: false
 #| results: hide
 #| message: false
@@ -792,6 +793,7 @@ Grievance and hopelessness dominates identifiable rhetoric (45.3%), while 41.3% 
 
 ```{r}
 #| label: classification-coverage-by-year
+#| fig-alt: "Vertical bar chart showing, for each year from 2017 to 2023, the percentage of all forum comments that received a valid LLM classification. Coverage is roughly 5 to 6 percent in each year from 2017 through 2022 and jumps to 30.7 percent in 2023, so the classified sample is weighted heavily toward 2023."
 #| echo: false
 #| results: hide
 #| message: false
@@ -946,6 +948,7 @@ Coverage is roughly 5–6% annually in 2017–2022 but 30.7% in 2023. Consequent
 
 ```{r}
 #| label: theme-trends-over-time
+#| fig-alt: "Grid of nine small line charts, one per rhetorical theme, each showing that theme's percentage of classified comments within each year from 2017 to 2023. Each panel has its own vertical scale so rare themes are visible. Grievance and hopelessness and other or unclear remain the largest themes in every year, while the rarer themes fluctuate from year to year."
 #| echo: false
 #| results: hide
 #| message: false
@@ -1387,6 +1390,7 @@ Throughout the following analyses, these groupings address distinct research que
 
 ```{r}
 #| label: distinctive-action-vocabulary
+#| fig-alt: "Four horizontal bar charts, one for each action-oriented category: concrete action planning, personal action intention, nonviolent action strategies, and encouragement of violence. Each shows the eight words with the highest TF-IDF scores in that category, with slurs replaced by category labels. Encouragement of violence is dominated by discriminatory and other-directed hostile terms, nonviolent strategies by advice and self-improvement words, and concrete action planning by a varied mix of terms without a clear concentration of slurs."
 #| echo: false
 #| message: false
 #| warning: false
@@ -1522,6 +1526,7 @@ TF-IDF identifies words distinctive to each of the four action-oriented categori
 
 ```{r}
 #| label: discriminatory-language-analysis
+#| fig-alt: "Grouped horizontal bar chart showing, for each rhetorical theme, the percentage of comments containing racial slurs, homophobic slurs, and misogynistic incel terms, shown as three differently colored bars. Misogynistic terms appear across most themes, including grievance and hopelessness, while racial and homophobic slurs are most concentrated in encouragement of violence."
 #| echo: false
 #| results: hide
 #| message: false
@@ -1889,6 +1894,7 @@ The violence-related group includes discussion, endorsement and encouragement of
 
 ```{r}
 #| label: discriminatory-language-by-year
+#| fig-alt: "Three line-chart panels, one each for racial slurs, homophobic slurs, and misogynistic terms, plotting the percentage of comments containing each type of language from 2017 to 2023. Each panel compares violence-related comments with all other comments. Racial and homophobic slurs are more common in violence-related comments in every year, while misogynistic terms are more evenly spread between the two groups."
 #| echo: false
 #| results: hide
 #| message: false
@@ -2177,6 +2183,7 @@ Selected keyword dictionaries identify depression/hopelessness (1.16%), anxiety/
 
 ```{r}
 #| label: mental-health-by-theme
+#| fig-alt: "Three horizontal bar-chart panels, one each for self-harm terms, depression or hopelessness terms, and anxiety or isolation terms, showing the percentage of comments in each rhetorical theme that contain those keywords. Comments classified as self-harm expressions have the highest rates: about 15 to 16 percent contain self-harm terms, 5 to 6 percent depression or hopelessness terms, and about 3 percent anxiety or isolation terms. Rates in the other themes are much lower."
 #| echo: false
 #| results: hide
 #| message: false
@@ -2326,6 +2333,7 @@ The following analyses examine mental health-related language from two complemen
 
 ```{r}
 #| label: mental-health-action-comparison
+#| fig-alt: "Grouped bar chart comparing action-oriented comments with all other comments on three kinds of mental health language. Anxiety or isolation language is nearly identical in the two groups (0.89 versus 0.88 percent). Depression or hopelessness (1.02 versus 1.17 percent) and self-harm language (0.38 versus 0.72 percent) are less common in action-oriented comments."
 #| echo: false
 #| results: hide
 #| message: false
@@ -2661,6 +2669,7 @@ Although these subgroups overlap through the encouragement of violence theme, th
 
 ```{r}
 #| label: mental-health-violence-discrimination
+#| fig-alt: "Grouped bar chart in two panels, violence-related comments and other comments, showing the percentage of comments containing racial slurs, homophobic slurs, and misogynistic terms, split by whether the comment also contains mental health language. Within violence-related comments, homophobic slurs rise from about 1.7 to 5.1 percent and misogynistic terms from 10.1 to 13.6 percent when mental health language is present, while racial slurs change less, from 3.1 to 3.7 percent."
 #| echo: false
 #| results: hide
 #| message: false
@@ -3533,6 +3542,7 @@ bind_rows(
 
 ```{r}
 #| label: display-hostility-observed-percentages
+#| fig-alt: "Bar chart in two panels, one for homophobic slurs and one for racial slurs, showing the percentage of comments classified as violence-related for four patterns: neither indicator detected, slur only, other-directed self-harm language only, and both detected. About 5.1 percent of comments with neither indicator are violence-related. This rises to 55.0 percent when homophobic slurs and other-directed self-harm language appear together, and to 61.6 percent when racial slurs and other-directed self-harm language appear together."
 #| echo: false
 #| message: false
 #| warning: false
@@ -3829,6 +3839,7 @@ hostility_yearly %>%
 
 ```{r}
 #| label: display-hostility-yearly-plot
+#| fig-alt: "Five line-chart panels showing, from 2017 to 2023, the percentage of comments containing homophobic slurs, racial slurs, other-directed self-harm language, homophobic slurs combined with other-directed language, and racial slurs combined with other-directed language. Each panel compares violence-related comments, drawn as a solid red line, with other comments, drawn as a dashed blue line, on its own vertical scale. Violence-related comments have higher rates of each indicator in every year."
 #| echo: false
 #| message: false
 #| warning: false
@@ -4214,6 +4225,7 @@ We focus specifically on encouragement of violence because the preceding analyse
 
 ```{r}
 #| label: discrimination-count-encouragement
+#| fig-alt: "Vertical bar chart of the percentage of comments classified as encouragement of violence by the number of discriminatory-language categories present, from zero to three. The percentage rises from 2.07 with none to 5.01 with one, 9.66 with two, and 27.27 with all three. The three-category group contains only 22 comments, 6 of which were classified as encouragement of violence."
 #| echo: false
 #| results: hide
 #| message: false
@@ -4545,6 +4557,7 @@ Finally, we examine whether the pattern observed for encouragement also appears 
 
 ```{r}
 #| label: discrimination-gradient-across-themes
+#| fig-alt: "Grid of line-chart panels, one per rhetorical theme, showing each theme's share of comments at each level of discriminatory-language overlap from zero to three categories. Panels use different vertical scales. Encouragement of violence shows the clearest increase as overlap grows, discussion and endorsement of violence also generally increase, personal action intention declines, and concrete action planning has no comments in the two- or three-category groups."
 #| echo: false
 #| results: hide
 #| message: false
@@ -4873,6 +4886,7 @@ pirus_ideology_table <- other_ideology_counts %>%
 
 ```{r}
 #| label: display-pirus-ideology-overlap
+#| fig-alt: "Horizontal bar chart of other ideological classifications recorded for the 148 PIRUS individuals coded male supremacist or incel. Xenophobic or anti-immigrant ideology is the most common at 116 individuals (78.4 percent), followed by Pro-Trump extremism at 92 (62.2 percent), and white supremacist or neo-Nazi ideology at 19 (12.8 percent). Individuals can appear in more than one category."
 #| echo: false
 #| message: false
 #| warning: false
@@ -5104,6 +5118,7 @@ pirus_incel %>%
 
 ```{r}
 #| label: pirus-ideology-violence-plot
+#| fig-alt: "Grouped bar chart showing the percentage of the 148 incel-related PIRUS individuals coded violent, comparing those with and without each additional ideology. The violent share is lower among people with a Pro-Trump classification (41.3 versus 67.9 percent) or a xenophobic classification (41.4 versus 87.5 percent), and higher among people with a white supremacist classification (57.9 versus 50.4 percent). Overall, 76 of 148 individuals (51.35 percent) are coded violent."
 #| echo: false
 #| results: hide
 #| message: false
@@ -5432,6 +5447,7 @@ print(violence_plot_relationship)
 
 ```{r}
 #| label: display-pirus-plotting-extent
+#| fig-alt: "Vertical bar chart of the number of incel-related PIRUS individuals at each recorded plot extent: 0 no plot, 1 nebulous plot, 2 attempted acquisition, 3 acquired materials, 4 attempted execution, and 5 successful execution. Individuals coded nonviolent all fall in category 0, while individuals coded violent are spread across categories 1 through 5."
 #| echo: false
 #| message: false
 #| warning: false
@@ -5633,6 +5649,7 @@ Individuals classified as nonviolent have a plot extent of 0, while individuals 
 
 ```{r}
 #| label: pirus-ideology-count-plot-progression
+#| fig-alt: "Vertical bar chart of the percentage of incel-related PIRUS individuals with advanced plot extent, codes 3 to 5, by the number of recorded ideological classifications. The percentage is 54.5 percent (6 of 11) with one ideology, 76.2 percent (16 of 21) with two, and 37.1 percent (43 of 116) with three, so there is no consistent increase as ideological overlap grows."
 #| echo: false
 #| results: hide
 #| message: false
