@@ -1739,8 +1739,8 @@ and the <a href="https://www.start.umd.edu/">START research program on
 radicalization</a>.</p>
 <p>This project uses text analysis and statistical modeling to examine
 rhetorical patterns in incels.is comments from 2017–2023, alongside a
-separate analysis of documented extremist cases in the United States. We
-ask:</p>
+separate analysis of documented extremist cases in the United
+States.</p>
 <div id="research-questions" class="section level2" number="0.1">
 <h2><span class="header-section-number">0.1</span> Research
 Questions</h2>
@@ -2185,11 +2185,14 @@ none of the retained comments had missing year information.</p>
 classified comments</strong>, which form the basis of the subsequent
 forum analyses.</p>
 <p>These checks establish the structural validity and completeness of
-the classification variables used in the analysis. However, they do not
-independently establish whether the model correctly interpreted each
-comment. A valid theme label is not necessarily an accurate
-classification, and model-reported confidence does not substitute for
-independent human validation. This distinction remains an important
+the classification variables used in the analysis. Human validation was
+conducted to the extent possible, and all classifications that were
+manually reviewed were found to be consistent with the established
+codebook and coding rules. However, given the large volume of classified
+comments, manually validating every classification was not feasible
+within the scope of this project. Although the reviewed classifications
+provide support for the model’s performance, they do not guarantee the
+accuracy of all remaining classifications. This remains an important
 limitation when interpreting the results.</p>
 </div>
 </div>
@@ -2472,8 +2475,16 @@ Illustrative Comment
 Nonviolent action strategies
 </td>
 <td style="text-align:left;width: 75%; padding: 12px; line-height: 1.6; vertical-align: top;">
-“Pretend everything is alright then keep up the facade so nobody knows
-because your invisible to people”
+<details>
+<summary style="cursor:pointer; color:#8B3045; font-weight:bold;">
+[Homophobic language and targeted harassment — click to reveal]
+</summary>
+<div style="background-color:#F8EEF0; padding:12px; margin-top:10px; border-left:3px solid #8B3045;">
+“Check out hinge. And download the lesbian app called HER and start
+catfishing too…. its easy to larp as a lesbian female whose pics u steal
+off facebook and send lesbian bitches to random bars for dates.”
+</div>
+</details>
 </td>
 </tr>
 <tr>
@@ -2512,9 +2523,8 @@ Concrete action planning
 [References to violent preparations — click to reveal excerpt]
 </summary>
 <div style="background-color:#F8EEF0; padding:12px; margin-top:10px; border-left:3px solid #8B3045;">
-“Do it, tonight. We left a black van close to your backyard. There are
-some firearms inside. You will find the keys under the left front
-wheel.”
+“Do it, tonight. [Details of alleged logistical preparations and weapons
+access redacted.]”
 </div>
 </details>
 </td>
@@ -5657,39 +5667,354 @@ harm, and support meaningful disengagement from extremist ideology.</p>
 </div>
 </div>
 </div>
-<div id="reproducibility-and-sources" class="section level1" number="8">
-<h1><span class="header-section-number">8</span> Reproducibility and
-sources</h1>
-<p>The RMarkdown file retains the data preparation, codebook,
-saved-classification loading, statistical analyses and visualizations.
-To reproduce the report, install the R packages listed in the setup
-chunk, retain the original forum archive at
-<code>~/Downloads/incels.is_AllComments.anon</code>, place the saved
-<code>batch_###_classifications.rds</code> files in
-<code>outputs/incel_llm_classification/</code>, and place
-<code>PIRUSV5.csv</code> alongside this RMarkdown file. Knit to HTML
-from the project directory. The saved classification batches are
-required; this report does not regenerate them. Preserve the original
-archive ordering for the identifier join.</p>
-<ul>
-<li>START, University of Maryland. <a href="https://www.start.umd.edu/data-tools/profiles-individual-radicalization-united-states-pirus">Profiles
-of Individual Radicalization in the United States (PIRUS)</a>, V5
-dataset and codebook (2025).</li>
-<li>Silge, J., &amp; Robinson, D. <a href="https://www.tidytextmining.com/tfidf">Text Mining with R: Term
-frequency and inverse document frequency</a>.</li>
-<li>[Complete forum archive and lexicon citation, including original
-collector and acquisition details.]</li>
-<li>[Add project repository link and original classification
-script/model documentation.]</li>
-<li>[Add relevant scholarly background citations from the project’s
-literature review.]</li>
-</ul>
+<div id="reproducibility" class="section level1" number="8">
+<h1><span class="header-section-number">8</span> Reproducibility</h1>
+<p>This project was developed with reproducibility and transparency in
+mind. All data preparation, classification definitions, linguistic
+indicators, statistical analyses, tables, and visualizations are
+documented within the project’s RMarkdown file. The project is
+structured so that researchers can reproduce the reported analyses using
+the original datasets and previously generated LLM classifications
+without repeating the paid classification process.</p>
+<div id="github-repository" class="section level2" number="8.1">
+<h2><span class="header-section-number">8.1</span> GitHub
+Repository</h2>
+<p>The project files are available through our <a href="https://github.com/jlauriice/psychdataproject">GitHub
+repository</a>.</p>
+<p>The repository contains the following primary files and folders:</p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File or Folder</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>FinalReport.Rmd</code></td>
+<td>Complete analytical code, methodology, and interpretation of
+results.</td>
+</tr>
+<tr class="even">
+<td><code>FinalReport.html</code></td>
+<td>Rendered version of the final report.</td>
+</tr>
+<tr class="odd">
+<td><code>PIRUSV5.csv</code></td>
+<td>PIRUS Version 5 dataset used in the individual-level analysis.</td>
+</tr>
+<tr class="even">
+<td><code>PIRUS V5 Codebook.pdf</code></td>
+<td>Documentation of the PIRUS variables and coding definitions.</td>
+</tr>
+<tr class="odd">
+<td><code>outputs/incel_llm_classification/</code></td>
+<td>Saved LLM classification results used throughout the forum
+analysis.</td>
+</tr>
+<tr class="even">
+<td><code>outputs/llm_codebook/refined_codebook.csv</code></td>
+<td>Primary rhetorical classification framework, including definitions,
+inclusion and exclusion criteria, and examples.</td>
+</tr>
+<tr class="odd">
+<td><code>outputs/llm_codebook/secondary_codebook.csv</code></td>
+<td>Additional coding dimensions developed during the methodological
+design process.</td>
+</tr>
+<tr class="even">
+<td><code>README.md</code></td>
+<td>Project overview and reproducibility instructions.</td>
+</tr>
+<tr class="odd">
+<td><code>.gitignore</code></td>
+<td>Specifies local datasets, temporary files, and intermediate outputs
+excluded from the repository.</td>
+</tr>
+</tbody>
+</table>
+<p>Automatically generated caches, intermediate API files, duplicate
+classification outputs, and previous report versions are excluded from
+the repository to maintain an organized and accessible project
+structure.</p>
 </div>
-<div id="group-contributions" class="section level1" number="9">
-<h1><span class="header-section-number">9</span> Group
-contributions</h1>
-<p><strong>Kate Messitte:</strong></p>
-<p><strong>Laurice Jimu:</strong></p>
+<div id="data-access" class="section level2" number="8.2">
+<h2><span class="header-section-number">8.2</span> Data Access</h2>
+<p>The original incels.is comments dataset,
+<code>incels.is_AllComments.anon</code>, is not included in the GitHub
+repository due to its large file size and the access conditions
+associated with the original dataset.</p>
+<p>Researchers seeking to reproduce the forum analysis must obtain the
+original dataset through its authorized distribution source:</p>
+<p><a href="https://doi.org/10.7910/DVN/MS9ODP">Original Incel Community
+Dataset — Harvard Dataverse</a></p>
+<p>The original dataset’s row ordering must be preserved because the
+comment identifiers used to connect the saved LLM classifications to the
+original comments were generated during the data preparation
+process.</p>
+<p>The PIRUS Version 5 dataset and its accompanying codebook are
+included in the project repository. Additional information about PIRUS
+is available through the <a href="https://www.start.umd.edu/data-tools/profiles-individual-radicalization-united-states-pirus">National
+Consortium for the Study of Terrorism and Responses to Terrorism
+(START)</a>.</p>
+</div>
+<div id="reproducing-the-llm-classification-analysis" class="section level2" number="8.3">
+<h2><span class="header-section-number">8.3</span> Reproducing the LLM
+Classification Analysis</h2>
+<p>The classification process was conducted using OpenAI’s GPT-4o-mini
+model and the researcher-developed rhetorical codebook described in
+Section 1.</p>
+<p>Given the computational and financial costs associated with
+classifying hundreds of thousands of comments, the original
+classification results were saved in 13 separate RDS batch files. These
+files contain comment identifiers, assigned rhetorical themes,
+model-reported confidence levels, classification explanations, and
+structural validation indicators.</p>
+<p>The final report loads and combines these saved classification
+results rather than submitting new requests to the language model. This
+approach preserves the classifications used in the original analysis and
+avoids additional API costs or potential differences introduced by
+repeated model inference.</p>
+<p>The codebook, classification decision rules, and validation
+procedures are documented within the RMarkdown file. Reproducing the
+reported statistical analyses therefore does not require an OpenAI API
+key or additional LLM usage.</p>
+</div>
+<div id="instructions-for-reproducing-the-report" class="section level2" number="8.4">
+<h2><span class="header-section-number">8.4</span> Instructions for
+Reproducing the Report</h2>
+<p>To reproduce the analyses and visualizations presented in this
+report:</p>
+<ol style="list-style-type: decimal">
+<li><p>Clone or download the project GitHub repository.</p></li>
+<li><p>Obtain the original <code>incels.is_AllComments.anon</code>
+dataset through its authorized distribution source.</p></li>
+<li><p>Update the file path in the data-loading section of
+<code>FinalReport.Rmd</code> to reflect the local location of the
+original dataset.</p></li>
+<li><p>Ensure that <code>PIRUSV5.csv</code> is located in the main
+project directory.</p></li>
+<li><p>Ensure that all 13 saved classification RDS files are located in
+<code>outputs/incel_llm_classification/</code>.</p></li>
+<li><p>Install the required R packages listed in the setup chunk of
+<code>FinalReport.Rmd</code>.</p></li>
+<li><p>Open <code>FinalReport.Rmd</code> in RStudio and knit the
+document to HTML.</p></li>
+</ol>
+<p>The report is designed to regenerate the data preparation procedures,
+descriptive statistics, regression models, tables, and visualizations
+presented throughout the analysis.</p>
+</div>
+<div id="scope-of-reproducibility" class="section level2" number="8.5">
+<h2><span class="header-section-number">8.5</span> Scope of
+Reproducibility</h2>
+<p>An important distinction exists between reproducing the statistical
+analysis and independently repeating the original LLM classification
+process. The saved classification files allow researchers to analyze the
+same classified comments using the same rhetorical labels. Independently
+repeating the classification process, however, would require additional
+computational resources and API usage and could produce different
+classifications due to the variability of language model outputs.</p>
+<p>By preserving the classification results, documenting the
+methodological decisions, and providing the analytical code, this
+project aims to make its findings transparent, reproducible, and
+accessible for future research.</p>
+</div>
+</div>
+<div id="sources" class="section level1" number="9">
+<h1><span class="header-section-number">9</span> Sources</h1>
+<div id="background-research-and-theoretical-foundations" class="section level2" number="9.1">
+<h2><span class="header-section-number">9.1</span> Background Research
+and Theoretical Foundations</h2>
+<p>This project was informed by an interdisciplinary body of research
+spanning social psychology, computational social science, online
+extremism, and radicalization studies. The literature helped establish
+the research questions, inform the development of the rhetorical
+classification framework, and provide context for interpreting the
+observed relationships between grievance, psychological distress,
+discriminatory language, hostility, and violence-related rhetoric.</p>
+<p>Research on the psychological foundations of radicalization informed
+our distinction between extremist attitudes, acceptance of violence, and
+expressions of intent. Studies examining significance seeking, social
+belonging, identity formation, and psychological vulnerability provided
+additional context for understanding the relationship between individual
+experiences and participation in extremist communities.</p>
+<p>Research specifically examining incel communities informed our
+attention to grievance, fatalism, ingroup and outgroup identities,
+discriminatory language, and patterns of online engagement. Studies of
+other extremist online communities provided a broader methodological and
+theoretical context for examining extremist discourse through
+computational text analysis.</p>
+<p>Together, these sources emphasize the importance of distinguishing
+observable linguistic patterns from individual psychological states and
+recognizing that radicalization is not necessarily a linear or
+deterministic process.</p>
+<p>The following references represent the background literature reviewed
+during the development of this project. A more detailed discussion of
+each source, including its findings, methodological strengths,
+limitations, and relevance to this project, is available in the
+accompanying annotated bibliography.</p>
+<div id="psychological-foundations-of-radicalization" class="section level3" number="9.1.1">
+<h3><span class="header-section-number">9.1.1</span> Psychological
+Foundations of Radicalization</h3>
+<p>Jasko, K., LaFree, G., &amp; Kruglanski, A. (2017). Quest for
+significance and violent extremism: The case of domestic radicalization.
+<em>Political Psychology, 38</em>(5), 815–831. <a href="https://doi.org/10.1111/pops.12376">https://doi.org/10.1111/pops.12376</a></p>
+<p>Kunst, J. R., Obaidi, M., Gollwitzer, A., Brandtzæg, P. B., Hinrichs,
+Y., Saini, N., &amp; Schroeder, D. T. (2026). Intelligent systems,
+vulnerable minds: A framework for radicalization to violence in the age
+of AI. <em>Personality and Social Psychology Review, 30</em>(3),
+395–426. <a href="https://doi.org/10.1177/10888683261430089">https://doi.org/10.1177/10888683261430089</a></p>
+<p>Ozer, S., &amp; Bertelsen, P. (2018). Capturing violent
+radicalization: Developing and validating scales measuring central
+aspects of radicalization. <em>Scandinavian Journal of Psychology,
+59</em>, 653–660. <a href="https://doi.org/10.1111/sjop.12484">https://doi.org/10.1111/sjop.12484</a></p>
+<p>Ozer, S., &amp; Bertelsen, P. (2019). Countering radicalization: An
+empirical examination from a life psychological perspective. <em>Peace
+and Conflict: Journal of Peace Psychology, 25</em>(3), 211–225. <a href="https://doi.org/10.1037/pac0000394">https://doi.org/10.1037/pac0000394</a></p>
+</div>
+<div id="incel-communities-identity-and-radicalization" class="section level3" number="9.1.2">
+<h3><span class="header-section-number">9.1.2</span> Incel Communities,
+Identity, and Radicalization</h3>
+<p>Characteristics of incel forum users: Social network analysis and
+chronological posting patterns. (2023). <em>Journal of Policing,
+Intelligence and Counter Terrorism</em>. <a href="https://doi.org/10.1080/1057610X.2023.2208892">https://doi.org/10.1080/1057610X.2023.2208892</a></p>
+<p>Golbeck, J. (2024). A dataset for the study of online radicalization
+through incel forum archives. <em>Journal of Quantitative Description:
+Digital Media, 1</em>, 1–29. <a href="https://doi.org/10.51685/jqd.2024.004">https://doi.org/10.51685/jqd.2024.004</a></p>
+<p>Pettersson, K., Marveggio, M. D., Callaghan, P., &amp; Augoustinos,
+M. (2025). Fatalism, evolution, and interpersonal attractiveness:
+Psychological theories and emotions in incels’ constructions of ingroup
+identity and outgroup hate. <em>European Journal of Social Psychology,
+55</em>(2), 342–356. <a href="https://doi.org/10.1002/ejsp.3145">https://doi.org/10.1002/ejsp.3145</a></p>
+<p>Rodríguez, R., Maldonado, M. A., &amp; Moyano, M. (2025). Deciphering
+the incels: A scoping review on empirical research. <em>Aggression and
+Violent Behavior, 85</em>, 102093. <a href="https://doi.org/10.1016/j.avb.2025.102093">https://doi.org/10.1016/j.avb.2025.102093</a></p>
+<p>Roos, M. S. de, &amp; Caon, G. (2026). The radicalisation loop: A
+layered linguistic model of disengagement and re-engagement in an incel
+forum. <em>Current Psychology, 45</em>(4), 358. <a href="https://doi.org/10.1007/s12144-025-08944-z">https://doi.org/10.1007/s12144-025-08944-z</a></p>
+<p>Roos, M. S. de, Veldhuizen-Ochodnicánová, L., &amp; Hanna, A. (2024).
+The angry echo chamber: A study of extremist and emotional language
+changes in incel communities over time. <em>Journal of Interpersonal
+Violence, 39</em>(21–22), 4573–4597. <a href="https://doi.org/10.1177/08862605241239451">https://doi.org/10.1177/08862605241239451</a></p>
+<p>Rousis, G. J. (2024). <em>The pilling process: Significance quest,
+self-verification, and fusion in online incel forums</em> [Doctoral
+dissertation, University of South Florida].</p>
+</div>
+<div id="computational-research-on-online-extremism" class="section level3" number="9.1.3">
+<h3><span class="header-section-number">9.1.3</span> Computational
+Research on Online Extremism</h3>
+<p>Gregory, A. L., &amp; Piff, P. K. (2021). Finding uncommon ground:
+Extremist online forum engagement predicts integrative complexity.
+<em>PLoS ONE, 16</em>(1), e0245651. <a href="https://doi.org/10.1371/journal.pone.0245651">https://doi.org/10.1371/journal.pone.0245651</a></p>
+<p>Kleinberg, B., Vegt, I. van der, &amp; Gill, P. (2021). The temporal
+evolution of a far-right forum. <em>Journal of Computational Social
+Science, 4</em>, 1–23. <a href="https://doi.org/10.1007/s42001-020-00064-x">https://doi.org/10.1007/s42001-020-00064-x</a></p>
+</div>
+</div>
+<div id="datasets-and-supporting-documentation" class="section level2" number="9.2">
+<h2><span class="header-section-number">9.2</span> Datasets and
+Supporting Documentation</h2>
+<p>The following datasets and supporting documentation provided the
+empirical foundation for this project. Both primary datasets were
+obtained on September 16, 2026.</p>
+<div id="incel-forum-archive" class="section level3" number="9.2.1">
+<h3><span class="header-section-number">9.2.1</span> Incel Forum
+Archive</h3>
+<p>Golbeck, J. (2024). <em>Incel community forum archives</em> [Data
+set]. Harvard Dataverse. <a href="https://doi.org/10.7910/DVN/MS9ODP">https://doi.org/10.7910/DVN/MS9ODP</a></p>
+<p>The specific file used in this project was
+<code>incels.is_AllComments.anon</code>, containing anonymized comments
+from the incels.is forum.</p>
+<p><a href="https://search.dataone.org/view/sha256:287bc0d02ba6b5a4545fe6334b642be4856e04ffd69cdfcfecb727ba527d25b9">DataONE
+Dataset Record</a></p>
+</div>
+<div id="incel-specific-lexicon" class="section level3" number="9.2.2">
+<h3><span class="header-section-number">9.2.2</span> Incel-Specific
+Lexicon</h3>
+<p>Klein, A., &amp; Golbeck, J. (2024). <em>A lexicon for studying
+radicalization in incel communities</em>. ACM Web Science
+Conference.</p>
+<p>The accompanying lexicon provided contextual information about
+community-specific terminology, linguistic conventions, and expressions
+of extremist ideology within incel communities.</p>
+</div>
+<div id="profiles-of-individual-radicalization-in-the-united-states-pirus" class="section level3" number="9.2.3">
+<h3><span class="header-section-number">9.2.3</span> Profiles of
+Individual Radicalization in the United States (PIRUS)</h3>
+<p>National Consortium for the Study of Terrorism and Responses to
+Terrorism (START). (2025). <em>Profiles of Individual Radicalization in
+the United States (PIRUS)</em> (Version 5) [Data set]. University of
+Maryland.</p>
+<p>National Consortium for the Study of Terrorism and Responses to
+Terrorism (START). (2025). <em>Profiles of Individual Radicalization in
+the United States (PIRUS) codebook</em> (Version 5). University of
+Maryland.</p>
+<p><a href="https://www.start.umd.edu/data-tools/profiles-individual-radicalization-united-states-pirus">PIRUS
+Dataset and Documentation</a></p>
+</div>
+</div>
+<div id="analytical-and-methodological-resources" class="section level2" number="9.3">
+<h2><span class="header-section-number">9.3</span> Analytical and
+Methodological Resources</h2>
+<p>The following resources supported the computational and analytical
+components of this project, including text mining, linguistic
+classification, statistical analysis, and reproducible reporting.</p>
+<p>Silge, J., &amp; Robinson, D. (2017). <em>Text mining with R: A tidy
+approach</em>. O’Reilly Media. <a href="https://www.tidytextmining.com/">https://www.tidytextmining.com/</a></p>
+<p>OpenAI. <em>GPT-4o-mini</em> [Large language model]. <a href="https://platform.openai.com/docs/models/gpt-4o-mini">https://platform.openai.com/docs/models/gpt-4o-mini</a></p>
+<p>R Core Team. <em>R: A language and environment for statistical
+computing</em>. R Foundation for Statistical Computing. <a href="https://www.r-project.org/">https://www.r-project.org/</a></p>
+<p>The primary and secondary rhetorical codebooks, classification
+decision rules, linguistic dictionaries, and analytical procedures
+developed specifically for this project are documented within the report
+and its accompanying GitHub repository.</p>
+</div>
+</div>
+<div id="group-contributions" class="section level1" number="10">
+<h1><span class="header-section-number">10</span> Group
+Contributions</h1>
+<p><strong>Kate Messitte</strong></p>
+<ul>
+<li>Development of research questions and theoretical framework.</li>
+<li>Background research and annotated bibliography.</li>
+<li>Dataset identification, acquisition, cleaning, and preparation.</li>
+<li>Development and refinement of the rhetorical classification
+codebook.</li>
+<li>Development of classification decision rules and secondary coding
+dimensions.</li>
+<li>Implementation of the LLM-assisted batch classification
+pipeline.</li>
+<li>Manual review and validation of classification results.</li>
+<li>Analysis of rhetorical themes and temporal trends.</li>
+<li>TF-IDF analysis and identification of distinctive vocabulary.</li>
+<li>Development of discriminatory language and mental health-related
+indicators.</li>
+<li>Analysis of relationships between discriminatory language,
+hostility, and violence-related rhetoric.</li>
+<li>Development and interpretation of logistic regression models.</li>
+<li>PIRUS data preparation and analysis of ideological overlap.</li>
+<li>Development and formatting of all final tables and
+visualizations.</li>
+<li>Interpretation of findings, limitations, and implications for future
+research.</li>
+<li>Writing, editing, and formatting of the final report.</li>
+<li>GitHub repository organization and reproducibility
+documentation.</li>
+</ul>
+<p><strong>Laurice Jimu</strong></p>
+<ul>
+<li>Development of research questions and theoretical framework.</li>
+<li>Project group membership.</li>
+<li>Background research and annotated bibliography.</li>
+<li>Dataset identification, acquisition, and cleaning</li>
+<li>Analysis of rhetorical themes and temporal trends.</li>
+<li>PIRUS data preparation and analysis of ideological overlap.</li>
+</ul>
 </div>
 
 
