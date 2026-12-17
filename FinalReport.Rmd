@@ -6476,6 +6476,8 @@ The commit history in the project's GitHub repository does not fully capture the
 - PIRUS data preparation, construction of the incel-coded subset, and analysis of ideological overlap.
 - Development of PIRUS visualizations.
 - Review and editing of figures and tables for accessibility, including descriptive alternative text for all report figures.
+- Research on ethical considerations and development of the ethical considerations section.
 - Interpretation of findings, limitations, and implications for future research.
 - Writing, editing, and formatting of the final report.
+- Development of presentation slides.
 - README development and repository documentation.
