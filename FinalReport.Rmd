@@ -6071,7 +6071,7 @@ Accordingly, the reported percentages should be interpreted as characteristics o
 
 ### Language Model Classification and Validation
 
-The rhetorical classifications used throughout this project were generated using GPT-4o-mini and a researcher-developed codebook. Although the codebook provided explicit definitions, inclusion and exclusion criteria, illustrative examples, and decision rules, interpreting extremist discourse remains a subjective and context-dependent task.
+The rhetorical classifications used throughout this project were generated using GPT-4o-mini and a codebook we developed. Although the codebook provided explicit definitions, inclusion and exclusion criteria, illustrative examples, and decision rules, interpreting extremist discourse remains a subjective and context-dependent task.
 
 Incel communities frequently employ specialized terminology, sarcasm, irony, exaggeration, coded references, and language whose meaning depends on familiarity with the broader community. These characteristics may create difficulties for automated classification, particularly when comments are analyzed independently of the surrounding conversation.
 
@@ -6318,7 +6318,7 @@ The PIRUS Version 5 dataset and its accompanying codebook are included in the pr
 
 ## Reproducing the LLM Classification Analysis
 
-The classification process was conducted using OpenAI's GPT-4o-mini model and the researcher-developed rhetorical codebook described in Section 1.
+The classification process was conducted using OpenAI's GPT-4o-mini model and the rhetorical codebook we developed, described in Section 1.
 
 Given the computational and financial costs associated with classifying hundreds of thousands of comments, the original classification results were saved in 13 separate RDS batch files. These files contain comment identifiers, assigned rhetorical themes, model-reported confidence levels, classification explanations, and structural validation indicators.
 
